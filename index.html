@@ -218,6 +218,10 @@ label.f{display:block;text-align:left;font-weight:900;font-size:14px;margin:10px
 #playB .hard{position:absolute;left:-14px;top:-14px;background:#e03b3b;border:2.5px solid #fff;border-radius:10px;padding:3px 8px;font:700 14px Fredoka;transform:rotate(-10deg);text-shadow:none}
 #admH{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 160px);width:64px;height:64px;border-radius:50%;background:radial-gradient(#ff6b6b,#c62828);border:4px solid #7a1010;display:grid;place-items:center;font-size:28px}
 #admH small{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font:700 13px Fredoka;text-shadow:0 2px 0 var(--ink),0 0 3px var(--ink)}
+#lvInfo{position:absolute;left:0;right:0;z-index:20;display:flex;justify-content:center;gap:8px;pointer-events:none}
+#lvInfo span{background:#2f4f84;border:2px solid #23406f;border-radius:12px;padding:3px 14px;font:700 18px Fredoka;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+#lvInfo #liF.hd{background:#c62828;border-color:#7a1010}
+#lvInfo #liP{background:linear-gradient(#ffd34d,#f5a91a);border-color:#b97700;color:#5a3500}
 /* admin */
 .adm .btn{min-height:46px;font-size:18px}
 .adm .two{display:flex;gap:8px}
@@ -255,6 +259,7 @@ label.f{display:block;text-align:left;font-weight:900;font-size:14px;margin:10px
     <div class="pill"><svg class="coin" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#ffc21f" stroke="#b97700" stroke-width="2"/><circle cx="14" cy="14" r="8" fill="#ffd94d" stroke="#e0a000" stroke-width="1.5"/><text x="14" y="18.5" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="12" fill="#b97700">$</text></svg><span class="cv">0</span></div>
     <button class="ib shopB" aria-label="Loja"><svg viewBox="0 0 24 24"><path d="M2 4 H5 L7.5 15 H18 L20.5 7 H6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.8" fill="#fff"/><circle cx="17" cy="19" r="1.8" fill="#fff"/></svg><span class="badge">Promoção</span></button>
   </div>
+  <div id="lvInfo"><span id="liF">Fase 1</span><span id="liP">⭐ Nível 1</span></div>
   <div id="tray"></div>
   <div id="board"></div>
   <div class="bots" id="bots">
@@ -510,12 +515,14 @@ function buildLevel(n){
     e.addEventListener('pointerdown',ev=>{ev.preventDefault();tap(t)});t.el=e;board.appendChild(e)}
   setTimeout(()=>tiles.forEach(t=>t.el&&t.el.classList.remove('intro')),900);
   SV.att[n]=(SV.att[n]||0)+1;save();
+  {const h=sp.h;$('liF').textContent='Fase '+n+(h===2?' · MUITO DIFÍCIL':h?' · DIFÍCIL':'');$('liF').className=h?'hd':'';$('liP').textContent='⭐ Nível '+SV.plv}
   goalUI();layout();refreshBlocked();playing=true;hintUI();
   if(n>1){const hb=document.createElement('div');hb.className='lvBan'+(sp.h?' hard':'');hb.innerHTML='Fase '+n+(sp.h===2?'<small>MUITO DIFÍCIL!</small>':sp.h?'<small>DIFÍCIL!</small>':'');app.appendChild(hb);setTimeout(()=>hb.remove(),2200)}}
 function goalUI(){$('goalT').textContent=goalGot+'/'+goalN}
 /* ---------- posições ---------- */
 function layout(){
-  const W=app.clientWidth,H=app.clientHeight,top=$('top').getBoundingClientRect().bottom-app.getBoundingClientRect().top;
+  const W=app.clientWidth,H=app.clientHeight,top0=$('top').getBoundingClientRect().bottom-app.getBoundingClientRect().top;
+  $('lvInfo').style.top=(top0+8)+'px';const top=top0+40;
   const slot=Math.min((W-40)/7,64);lay.slot=slot;
   trayEl.style.top=(top+12)+'px';trayEl.style.width=(slot*7+14)+'px';trayEl.style.height=(slot+14)+'px';
   if(!trayEl.children.length)for(let i=0;i<7;i++){const s=document.createElement('div');s.className='sl';trayEl.appendChild(s)}
@@ -817,7 +824,7 @@ async function online(){const C=window.claude;if(!C||!C.use){weeklyPrize();retur
   if(USER&&UID)$('accT').textContent='Conectado com sua conta Claude ✔';
   if(DB){watchGrants();await weeklyPrize();pushScore()}else weeklyPrize()}
 /* ---------- telas ---------- */
-const gameEls=[board,trayEl,$('bots'),$('top')];
+const gameEls=[board,trayEl,$('bots'),$('top'),$('lvInfo')];
 function showHome(){playing=false;$('home').hidden=false;gameEls.forEach(e=>e.style.visibility='hidden');
   $('playL').textContent='Fase '+SV.lvl;{const h=hardTag(SV.lvl);$('hardTag').hidden=!h;$('hardTag').textContent=h===2?'MUITO DIFÍCIL':'DIFÍCIL'}lvUI();$('x2tag').hidden=!!SV.att[SV.lvl];if(hintEl){hintEl.remove();hintEl=null}
   puzUI();wheelUI();leagueIcon();profUI();coinsUI()}
