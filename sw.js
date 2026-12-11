@@ -1,6 +1,6 @@
 // Guarda o jogo no aparelho para funcionar sem internet.
 // Ao atualizar o jogo, mude a versão abaixo (v1 -> v2) para o aparelho baixar de novo.
-const CACHE = 'trinca-mania-v4';
+const CACHE = 'trinca-mania-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './Fredoka.woff2', './Nunito.woff2',
   './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {

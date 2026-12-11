@@ -206,6 +206,18 @@ label.f{display:block;text-align:left;font-weight:900;font-size:14px;margin:10px
 #hAd .bar{width:min(78vw,300px);height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}
 #hAd .bar i{display:block;height:100%;width:0;background:#ffe14d}
 #hAd .cls{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);background:#fff;color:#2b3550;border-radius:23px;padding:10px 16px;font:900 15px Nunito;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.lvBan{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:35;font:700 46px/1 Fredoka;color:#fff;text-shadow:0 4px 0 #23406f,0 0 6px #23406f;text-align:center;pointer-events:none;animation:lvb 2.2s forwards;white-space:nowrap}
+.lvBan small{display:block;font:700 26px Fredoka;color:#ffe14d;margin-top:6px}
+.lvBan.hard small{color:#ff5d5d;text-shadow:0 3px 0 #6a0f0f}
+@keyframes lvb{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+#lvCard{position:absolute;left:94px;bottom:calc(env(safe-area-inset-bottom) + 22px);background:rgba(35,64,111,.88);border:2.5px solid #fff;border-radius:14px;padding:6px 12px 8px;min-width:150px;text-align:left}
+#lvCard b{display:block;font:700 18px Fredoka}
+#lvCard .xb{height:9px;border-radius:5px;background:#16294a;overflow:hidden;margin-top:4px}
+#lvCard .xb i{display:block;height:100%;background:linear-gradient(90deg,#7ee04a,#ffe14d)}
+#lvCard small{font:800 11px Nunito;opacity:.9}
+#playB .hard{position:absolute;left:-14px;top:-14px;background:#e03b3b;border:2.5px solid #fff;border-radius:10px;padding:3px 8px;font:700 14px Fredoka;transform:rotate(-10deg);text-shadow:none}
+#admH{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 160px);width:64px;height:64px;border-radius:50%;background:radial-gradient(#ff6b6b,#c62828);border:4px solid #7a1010;display:grid;place-items:center;font-size:28px}
+#admH small{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font:700 13px Fredoka;text-shadow:0 2px 0 var(--ink),0 0 3px var(--ink)}
 /* admin */
 .adm .btn{min-height:46px;font-size:18px}
 .adm .two{display:flex;gap:8px}
@@ -265,13 +277,15 @@ label.f{display:block;text-align:left;font-weight:900;font-size:14px;margin:10px
     <button id="leagueB" aria-label="Liga e campeonato"><svg viewBox="0 0 60 60" id="lgIc"></svg><small>Liga</small></button>
     <div id="logo"></div>
     <div id="puz"><div class="fr"><div class="cap" id="puzCap">0/8</div><div class="pic" id="puzPic"></div></div></div>
-    <button id="playB"><span id="playL">Nível 1</span><small>Toque para jogar</small><span class="tag" id="x2tag">x2<br>1ª tentativa</span></button>
+    <button id="playB"><span class="hard" id="hardTag" hidden>DIFÍCIL</span><span id="playL">Fase 1</span><small>Toque para jogar</small><span class="tag" id="x2tag">x2<br>1ª tentativa</span></button>
     <button id="profB" aria-label="Perfil"><span id="profAv">🐼</span><small id="profNm">Entrar</small></button>
+    <div id="lvCard"><b id="lvT">Nível 1</b><div class="xb"><i id="lvBar" style="width:0"></i></div><small id="lvX">0/60 XP</small></div>
+    <button id="admH" hidden aria-label="Painel de Admin">🛡️<small>Admin</small></button>
   </div>
 
   <!-- JANELAS -->
   <div class="modal" id="mWin" hidden><div class="card">
-    <div class="ban">Nível completo!</div>
+    <div class="ban">Fase completa!</div>
     <div class="stars" id="wStars"></div>
     <div><span class="reward"><svg class="coin" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#ffc21f" stroke="#b97700" stroke-width="2"/><circle cx="14" cy="14" r="8" fill="#ffd94d" stroke="#e0a000" stroke-width="1.5"/></svg><span id="wCoins">+0</span></span><span class="reward"><span class="gt" style="width:30px;height:30px;border-radius:8px;background:linear-gradient(#ffe66b,#ffbf1a);border:2px solid #c98a00;display:grid;place-items:center" id="wGoalIc"></span><span id="wGold">+0</span></span></div>
     <p class="small" id="wNote"></p>
@@ -316,6 +330,7 @@ label.f{display:block;text-align:left;font-weight:900;font-size:14px;margin:10px
     <button class="x" data-close aria-label="Fechar">✕</button>
     <div class="ban">Meu perfil</div>
     <div class="small" id="accT">Jogando como convidado</div>
+    <div style="font:700 22px Fredoka;margin-top:6px" id="pLv">Nível 1</div><div class="small" id="pLvX"></div>
     <label class="f">Escolha seu bichinho</label>
     <div class="avs" id="avs"></div>
     <label class="f" for="pName">Seu apelido</label>
@@ -389,7 +404,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- salvar ---------- */
 const KEY='trinca_mania_v1';
 const DEF={lvl:1,coins:100,bo:{undo:2,wand:2,shuf:2},stars:{},att:{},puz:{pic:0,got:0},wh:{day:'',spins:0},
-  prof:{name:'',av:0,flag:'🇧🇷',email:'',code:''},claimed:[],gold:0,week:{id:'',s:0},paid:'',snd:true,vib:true};
+  prof:{name:'',av:0,flag:'🇧🇷',email:'',code:''},xp:0,plv:1,claimed:[],gold:0,week:{id:'',s:0},paid:'',snd:true,vib:true};
 let SV=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.lvl){
   if(s.bo&&s.bo.magic!=null&&s.bo.wand==null)s.bo.wand=s.bo.magic;
@@ -442,10 +457,15 @@ function boUI(){[['bUndo','undo'],['bWand','wand'],['bShuf','shuf']].forEach(([i
 /* ---------- gerador de níveis ---------- */
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function goldCount(n){return n<=2?1:n<12?2:n<30?3:4}
-function levelSpec(n){const N=Math.min(12+6*(n-1),150),types=Math.min(3+Math.floor(n*0.6),NT),layers=n<2?1:Math.min(2+Math.floor((n-2)/3),5);return{N:N-N%3,types,layers}}
+function hardTag(n){return n>=10&&n%10===0?2:n>=5&&n%5===0?1:0}
+function levelSpec(n){const h=hardTag(n);
+  if(n===1)return{N:12,types:3,layers:1,maxT:3,pNew:.15,h:0};
+  let N=Math.min(18+9*(n-1),180),types=Math.min(5+Math.floor(n*.7),NT),layers=Math.min(2+Math.floor(n/2),6),maxT=n<3?4:n<8?5:6,pNew=Math.min(.3+n*.02,.7);
+  if(h){N=Math.min(Math.round(N*(h===2?1.35:1.2)),200);types=Math.min(types+(h===2?6:3),NT);layers=Math.min(layers+1,6);pNew=h===2?.97:Math.min(pNew+.12,.92)}
+  return{N:N-N%3,types,layers,maxT,pNew,h}}
 function genPositions(n,N,layers){
   const R=rng(n*7919+13),COLS=7,ROWS=8,pos=[];
-  const share=[.42,.26,.16,.1,.06].slice(0,layers),sum=share.reduce((a,b)=>a+b,0);
+  const share=[.34,.24,.17,.12,.08,.05].slice(0,layers),sum=share.reduce((a,b)=>a+b,0);
   const want=share.map(s=>Math.round(N*s/sum));want[0]+=N-want.reduce((a,b)=>a+b,0);
   for(let L=0;L<layers;L++){const o=L%2,lc=COLS-o,lr=ROWS-o,cells=[];
     for(let c=0;c<Math.ceil(lc/2);c++)for(let r=0;r<lr;r++){
@@ -472,17 +492,26 @@ function buildLevel(n){
   const left=new Set(tiles),order=[];
   while(left.size){const free=[...left].filter(t=>!t.above.some(b=>left.has(b)));const t=free[Math.floor(Math.random()*free.length)];left.delete(t);order.push(t)}
   const nTrip=order.length/3,gold=Math.min(goldCount(n),nTrip-1);
-  const kinds=[];for(let k=0;k<nTrip;k++)kinds.push(k<gold?GOLD:null);
   const pool=[...Array(NT).keys()].sort(()=>Math.random()-.5).slice(0,sp.types);
-  let pi=0;for(let k=0;k<nTrip;k++)if(kinds[k]===null){kinds[k]=pool[pi%pool.length];pi++}
-  kinds.sort(()=>Math.random()-.5);
-  for(let k=0;k<nTrip;k++)for(let j=0;j<3;j++)order[k*3+j].type=kinds[k];
-  goalN=gold*3*2;
+  const goldSet=new Set();while(goldSet.size<gold)goldSet.add(Math.floor(Math.random()*nTrip));
+  let open=[],made=0,pi=0;
+  for(let i=0;i<order.length;i++){const rem=order.length-i-1,inTray=open.reduce((a,o)=>a+o.c,0),need=open.reduce((a,o)=>a+3-o.c,0),hasPair=open.some(x=>x.c===2);
+    const cont=open.filter(o=>o.c===2||inTray+1<=sp.maxT);
+    const canNew=made<nTrip&&rem>=need+2&&inTray+1<=sp.maxT&&(inTray+1<sp.maxT||hasPair);
+    let o;
+    if(canNew&&(!cont.length||Math.random()<sp.pNew)){let ty;
+      if(goldSet.has(made)&&!open.some(x=>x.ty===GOLD))ty=GOLD;else{for(let k=0;k<pool.length;k++){const c=pool[(pi+k)%pool.length];if(!open.some(x=>x.ty===c)){ty=c;pi=(pi+k+1)%pool.length;break}}if(ty===undefined)ty=pool[pi++%pool.length]}
+      o={ty,c:0};open.push(o);made++}
+    else{const pr=cont.filter(x=>x.c===2);o=(inTray>=sp.maxT-1&&pr.length?pr:cont)[Math.floor(Math.random()*(inTray>=sp.maxT-1&&pr.length?pr:cont).length)]}
+    order[i].type=o.ty;o.c++;if(o.c===3)open.splice(open.indexOf(o),1)}
+  window.__order=order;
+  goalN=order.filter(t=>t.type===GOLD).length*2;
   for(const t of tiles){const e=document.createElement('div');e.className='tile intro'+(t.type===GOLD?' gd':'');e.innerHTML='<div class="f" style="animation-delay:'+(t.l*.12+Math.random()*.15).toFixed(2)+'s">'+svg(t.type)+'</div>';
     e.addEventListener('pointerdown',ev=>{ev.preventDefault();tap(t)});t.el=e;board.appendChild(e)}
   setTimeout(()=>tiles.forEach(t=>t.el&&t.el.classList.remove('intro')),900);
   SV.att[n]=(SV.att[n]||0)+1;save();
-  goalUI();layout();refreshBlocked();playing=true;hintUI()}
+  goalUI();layout();refreshBlocked();playing=true;hintUI();
+  if(n>1){const hb=document.createElement('div');hb.className='lvBan'+(sp.h?' hard':'');hb.innerHTML='Fase '+n+(sp.h===2?'<small>MUITO DIFÍCIL!</small>':sp.h?'<small>DIFÍCIL!</small>':'');app.appendChild(hb);setTimeout(()=>hb.remove(),2200)}}
 function goalUI(){$('goalT').textContent=goalGot+'/'+goalN}
 /* ---------- posições ---------- */
 function layout(){
@@ -587,10 +616,12 @@ $('bShuf').addEventListener('click',()=>useBo('shuf',shuffle));
 /* ---------- fim de nível ---------- */
 const STAR=on=>'<svg viewBox="0 0 64 64" class="'+(on?'on':'')+'"><path d="M32 4 L40 22 L59 24 L45 37 L49 57 L32 47 L15 57 L19 37 L5 24 L24 22Z" fill="'+(on?'#ffcf33':'#d9cfc0')+'" stroke="#2b3550" stroke-width="3" stroke-linejoin="round"/></svg>';
 let winRew=0;
-function win(){const stars=used===0?3:used<=2?2:1,first=SV.att[level]===1;winRew=(20+level*5)*(first?2:1);
+function win(){const stars=used===0?3:used<=2?2:1,first=SV.att[level]===1,hd=hardTag(level);winRew=(20+level*5)*(hd?hd+1:1)*(first?2:1);
   SV.coins+=winRew;SV.stars[level]=Math.max(SV.stars[level]||0,stars);SV.lvl=Math.max(SV.lvl,level+1);
   SV.gold+=goalGot;const wk=weekId();if(SV.week.id!==wk)SV.week={id:wk,s:0};SV.week.s+=goalGot;
   let note=first?'Bônus x2 da 1ª tentativa!':'';
+  const xpG=15+stars*5+goalGot+hd*25;SV.xp+=xpG;let up=0;while(SV.xp>=xpNeed(SV.plv)){SV.xp-=xpNeed(SV.plv);SV.plv++;up++;SV.coins+=50}
+  note+=(note?' ':'')+'+'+xpG+' XP.';if(up)note+=' Você subiu para o NÍVEL '+SV.plv+'! +'+(50*up)+' moedas.';
   SV.puz.got++;if(SV.puz.got>=8){SV.coins+=250;note+=(note?' ':'')+'Imagem completa: +250 moedas!';SV.puz.pic++;SV.puz.got=0}
   else note+=(note?' ':'')+'Nova peça da imagem: '+SV.puz.got+'/8';
   save();coinsUI();pushScore();
@@ -603,6 +634,8 @@ function lose(){$('contB').disabled=SV.coins<60;$('contAd').hidden=!canReward();
 function revive(){$('mLose').hidden=true;used+=2;
   const back=tray.filter(t=>!t.m).slice(-3);back.forEach(t=>{tray.splice(tray.indexOf(t),1);t.st='board';place(t)});hist=hist.filter(t=>t.st==='tray');placeTray();refreshBlocked();playing=true}
 $('nextB').addEventListener('click',()=>{audio();$('mWin').hidden=true;showHome()});
+function xpNeed(L){return 40+L*20}
+function lvUI(){const need=xpNeed(SV.plv);$('lvT').textContent='Nível '+SV.plv;$('lvBar').style.width=Math.min(100,100*SV.xp/need)+'%';$('lvX').textContent=SV.xp+'/'+need+' XP';$('pLv').textContent='⭐ Nível '+SV.plv;$('pLvX').textContent=SV.xp+'/'+need+' XP para o próximo nível · Fase '+SV.lvl}
 $('contB').addEventListener('click',()=>{if(SV.coins<60)return;SV.coins-=60;coinsUI();save();revive()});
 $('contAd').addEventListener('click',()=>showAd(revive));
 $('retryB').addEventListener('click',()=>{$('mLose').hidden=true;buildLevel(level)});
@@ -694,7 +727,7 @@ function profUI(){$('profAv').textContent=AVS[SV.prof.av]||AVS[0];$('profNm').te
 $('avs').innerHTML=AVS.map((a,i)=>'<button data-av="'+i+'">'+a+'</button>').join('');
 $('avs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{selAv=+b.dataset.av;$('avs').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b))}));
 $('pFlag').innerHTML=FLAGS.map(f=>'<option>'+f+'</option>').join('');
-function openProf(){selAv=SV.prof.av;$('avs').querySelectorAll('button').forEach((x,i)=>x.classList.toggle('sel',i===selAv));
+function openProf(){lvUI();selAv=SV.prof.av;$('avs').querySelectorAll('button').forEach((x,i)=>x.classList.toggle('sel',i===selAv));
   $('pName').value=SV.prof.name;$('pFlag').value=SV.prof.flag;$('pMail').value=SV.prof.email;$('pCode').textContent=SV.prof.code;openM('mProf')}
 $('profB').addEventListener('click',openProf);
 $('openProf').addEventListener('click',()=>{$('mSet').hidden=true;openProf()});
@@ -724,7 +757,7 @@ function applyGrants(){let af=false,got=0;
 let pushing=false,pushAgain=false;
 async function pushScore(force){if(!DB||!UID)return;const wk=weekId();if(SV.week.id!==wk)SV.week={id:wk,s:0};if(!SV.week.s&&!force)return;
   if(pushing){pushAgain=true;return}pushing=true;
-  try{await DB.doc('league/'+UID).set({n:SV.prof.name||'Jogador',a:SV.prof.av,f:SV.prof.flag,s:SV.week.s,w:wk,t:Date.now(),g:SV.gold})}catch(e){}
+  try{await DB.doc('league/'+UID).set({n:SV.prof.name||'Jogador',a:SV.prof.av,f:SV.prof.flag,s:SV.week.s,w:wk,t:Date.now(),g:SV.gold,pl:SV.plv})}catch(e){}
   pushing=false;if(pushAgain){pushAgain=false;pushScore()}}
 const TIERS=[['Bronze',0,'#cd8a52','#8a5228'],['Prata',100,'#cfd6e0','#7d8796'],['Ouro',300,'#ffd23f','#b98500'],['Diamante',700,'#7fd8ff','#2f8ac4'],['Lenda',1500,'#c58bff','#6b3fc4']];
 function tier(){let t=TIERS[0];for(const x of TIERS)if(SV.gold>=x[1])t=x;return t}
@@ -739,7 +772,7 @@ function openLeague(){const t=tier();$('lgTitle').textContent='Liga de '+t[0];$(
   if(lgUnsub)lgUnsub();let timer=setTimeout(()=>{L.innerHTML='<div class="lgMsg">Não deu para carregar o ranking agora. Tente de novo daqui a pouco.</div>'},10000);
   lgUnsub=DB.collection('league').where('w','==',weekId()).orderBy('s','desc').limit(100).onSnapshot(snap=>{clearTimeout(timer);
     const rows=snap.docs.map(d=>Object.assign({id:d.id},d.data()));rows.forEach(r=>r.me=r.id===UID);
-    if(!rows.some(r=>r.me))rows.push({me:1,n:SV.prof.name||'Você',a:SV.prof.av,f:SV.prof.flag,s:SV.week.id===weekId()?SV.week.s:0,t:Date.now(),out:1});
+    if(!rows.some(r=>r.me))rows.push({me:1,n:SV.prof.name||'Você',a:SV.prof.av,f:SV.prof.flag,s:SV.week.id===weekId()?SV.week.s:0,t:Date.now(),pl:SV.plv,out:1});
     renderRows(rows)},()=>{clearTimeout(timer);L.innerHTML='<div class="lgMsg">Ranking indisponível agora.</div>'})}
 function renderRows(rows){rows.sort((a,b)=>(b.s||0)-(a.s||0));const L=$('lgList');L.innerHTML='';let mine=null;
   rows.forEach((r,i)=>{const e=row(r,i+1);L.appendChild(e);if(r.me)mine=[r,i+1]});
@@ -747,7 +780,7 @@ function renderRows(rows){rows.sort((a,b)=>(b.s||0)-(a.s||0));const L=$('lgList'
   if(rows.length===1)L.insertAdjacentHTML('beforeend','<div class="lgMsg">Jogue níveis e junte peças douradas ⭐ para subir no ranking!</div>')}
 function row(r,k){const e=document.createElement('div');e.className='lr'+(r.me?' me':'');
   const on=Date.now()-(+r.t||0)<5*60e3;
-  e.innerHTML='<span class="rk">'+k+'</span><span class="av">'+(AVS[+r.a]||AVS[0])+'</span><span class="nm"><span class="on'+(on?' y':'')+'"></span><span class="nmT"></span><small>'+esc(FLAGS.includes(r.f)?r.f:'')+(r.out?' · fora do ranking online':'')+'</small></span><span class="sc"><span class="gt">'+GSVG+'</span><span class="scT"></span></span>';
+  e.innerHTML='<span class="rk">'+k+'</span><span class="av">'+(AVS[+r.a]||AVS[0])+'</span><span class="nm"><span class="on'+(on?' y':'')+'"></span><span class="nmT"></span><small>'+esc(FLAGS.includes(r.f)?r.f:'')+' Nv '+(Math.floor(+r.pl)||(r.me?SV.plv:1))+(r.out?' · fora do ranking online':'')+'</small></span><span class="sc"><span class="gt">'+GSVG+'</span><span class="scT"></span></span>';
   e.querySelector('.nmT').textContent=String(r.n||'Jogador').slice(0,14);e.querySelector('.scT').textContent=+r.s||0;return e}
 $('leagueB').addEventListener('click',openLeague);
 $('mLeague').querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{if(lgUnsub){lgUnsub();lgUnsub=null}}));
@@ -774,18 +807,19 @@ async function admDo(kind){if(!DB||!isOwner)return;const who=$('aWho').value.tri
 $('aNoAds').addEventListener('click',()=>admDo('noads'));
 $('aAds').addEventListener('click',()=>admDo('ads'));
 $('aCoins').addEventListener('click',()=>admDo('coins'));
+$('admH').addEventListener('click',()=>{openM('mAdm');admLog()});
 $('openAdm').addEventListener('click',()=>{$('mSet').hidden=true;openM('mAdm');admLog()});
 async function online(){const C=window.claude;if(!C||!C.use){weeklyPrize();return}
   try{USER=await C.use('user')}catch(e){}
   try{DB=await C.use('db')}catch(e){}
   if(USER){try{UID=await USER.id()}catch(e){}try{isOwner=!!(await USER.isOwner())}catch(e){}}
-  $('openAdm').hidden=!(isOwner&&DB);
+  $('openAdm').hidden=!(isOwner&&DB);$('admH').hidden=!(isOwner&&DB);
   if(USER&&UID)$('accT').textContent='Conectado com sua conta Claude ✔';
   if(DB){watchGrants();await weeklyPrize();pushScore()}else weeklyPrize()}
 /* ---------- telas ---------- */
 const gameEls=[board,trayEl,$('bots'),$('top')];
 function showHome(){playing=false;$('home').hidden=false;gameEls.forEach(e=>e.style.visibility='hidden');
-  $('playL').textContent='Nível '+SV.lvl;$('x2tag').hidden=!!SV.att[SV.lvl];if(hintEl){hintEl.remove();hintEl=null}
+  $('playL').textContent='Fase '+SV.lvl;{const h=hardTag(SV.lvl);$('hardTag').hidden=!h;$('hardTag').textContent=h===2?'MUITO DIFÍCIL':'DIFÍCIL'}lvUI();$('x2tag').hidden=!!SV.att[SV.lvl];if(hintEl){hintEl.remove();hintEl=null}
   puzUI();wheelUI();leagueIcon();profUI();coinsUI()}
 $('playB').addEventListener('click',()=>{audio();tone(660,.12,'triangle',.08,1.5);$('home').hidden=true;gameEls.forEach(e=>e.style.visibility='');buildLevel(SV.lvl)});
 $('backB').addEventListener('click',()=>{$('mWin').hidden=true;$('mLose').hidden=true;showHome()});
