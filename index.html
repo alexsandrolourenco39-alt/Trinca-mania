@@ -206,8 +206,9 @@ label.f{display:block;text-align:left;font-weight:900;font-size:14px;margin:10px
 #hAd .bar{width:min(78vw,300px);height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}
 #hAd .bar i{display:block;height:100%;width:0;background:#ffe14d}
 #hAd .cls{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);background:#fff;color:#2b3550;border-radius:23px;padding:10px 16px;font:900 15px Nunito;box-shadow:0 3px 0 rgba(0,0,0,.3)}
-.lvBan{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:35;font:700 46px/1 Fredoka;color:#fff;text-shadow:0 4px 0 #23406f,0 0 6px #23406f;text-align:center;pointer-events:none;animation:lvb 2.2s forwards;white-space:nowrap}
-.lvBan small{display:block;font:700 26px Fredoka;color:#ffe14d;margin-top:6px}
+.lvBan{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:35;font:700 46px/1 Fredoka;color:#fff;text-shadow:0 4px 0 #23406f,0 0 6px #23406f;text-align:center;pointer-events:none;animation:lvb 2s forwards;white-space:nowrap}
+.lvBan small{display:block;font:700 21px/1.2 Fredoka;color:#fff;margin:10px auto 0;background:rgba(20,30,60,.85);border:3px solid #ffe14d;border-radius:16px;padding:8px 14px;white-space:normal;width:min(84vw,330px);text-shadow:none}
+.lvBan small b{color:#ffe14d;font-size:26px}
 .lvBan.hard small{color:#ff5d5d;text-shadow:0 3px 0 #6a0f0f}
 @keyframes lvb{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 #lvCard{position:absolute;left:94px;bottom:calc(env(safe-area-inset-bottom) + 22px);background:rgba(35,64,111,.88);border:2.5px solid #fff;border-radius:14px;padding:6px 12px 8px;min-width:150px;text-align:left}
@@ -515,9 +516,10 @@ function buildLevel(n){
     e.addEventListener('pointerdown',ev=>{ev.preventDefault();tap(t)});t.el=e;board.appendChild(e)}
   setTimeout(()=>tiles.forEach(t=>t.el&&t.el.classList.remove('intro')),900);
   SV.att[n]=(SV.att[n]||0)+1;save();
-  {const h=sp.h;$('liF').textContent='Fase '+n+(h===2?' · MUITO DIFÍCIL':h?' · DIFÍCIL':'');$('liF').className=h?'hd':'';$('liP').textContent='⭐ Nível '+SV.plv}
+  {const h=sp.h;$('liF').textContent='Fase '+n;$('liF').className=h?'hd':'';$('liP').textContent='⭐ Nível '+SV.plv}
   goalUI();layout();refreshBlocked();playing=true;hintUI();
-  if(n>1){const hb=document.createElement('div');hb.className='lvBan'+(sp.h?' hard':'');hb.innerHTML='Fase '+n+(sp.h===2?'<small>MUITO DIFÍCIL!</small>':sp.h?'<small>DIFÍCIL!</small>':'');app.appendChild(hb);setTimeout(()=>hb.remove(),2200)}}
+  if(n>1){const pct=passPct(n),hb=document.createElement('div');hb.className='lvBan';hb.innerHTML='Fase '+n+'<small>Só <b>'+pct+'%</b> dos jogadores conseguiram passar desta fase!</small>';app.appendChild(hb);setTimeout(()=>hb.remove(),2000)}}
+function passPct(n){const r=rng(n*131+7)();return Math.max(4,Math.min(92,Math.round(96-n*2.4-hardTag(n)*22-r*8)))}
 function goalUI(){$('goalT').textContent=goalGot+'/'+goalN}
 /* ---------- posições ---------- */
 function layout(){
