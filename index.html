@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Trinca Mania">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="claude:search" content="Jogo de combinar 3 peças iguais para celular: toque nas peças empilhadas para levá-las à bandeja de 7 espaços; três iguais somem. Peças douradas x2 contam para a meta e para a liga semanal com ranking. Roleta de presente diário, quebra-cabeça de imagens, loja, perfil do jogador, ajudas de desfazer, varinha e embaralhar (anúncios premiados no app Android), e painel de administração do dono para tirar anúncios e dar moedas por e-mail ou código.">
+<meta name="claude:search" content="Jogo de combinar 3 peças iguais para celular: toque nas peças empilhadas para levá-las à bandeja de 7 espaços; três iguais somem. Peças douradas x2 contam para a meta e para a liga semanal com ranking. Roleta de presente diário, quebra-cabeça de imagens, loja, perfil do jogador, ajudas de desfazer, varinha e embaralhar (com anúncio para ganhar mais usos), e painel de administração do dono para tirar anúncios e dar moedas por e-mail ou código.">
 <style>@font-face{font-family:'Fredoka';font-weight:300 700;src:url(Fredoka.woff2)}@font-face{font-family:'Nunito';font-weight:200 1000;src:url(Nunito.woff2)}</style>
 <style>
 /* VOICE: brincalhão e satisfatório, cada trinca é uma pequena festa
@@ -191,6 +191,21 @@ label.f{display:block;text-align:left;font-weight:900;font-size:14px;margin:10px
 #ad h2{margin:0;font:700 32px Fredoka}
 #ad .bar{width:240px;height:8px;border-radius:4px;background:#2a3355;overflow:hidden}
 #ad .bar i{display:block;height:100%;width:0;background:#ffd34d}
+#hAd{position:absolute;inset:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top) + 56px) 18px calc(env(safe-area-inset-bottom) + 20px);text-align:center;color:#fff;overflow:hidden}
+#hAd .lbl{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 14px);background:#ffd34d;color:#4a3300;font:900 12px Nunito;border-radius:6px;padding:3px 8px}
+#hAd .ring{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);width:46px;height:46px}
+#hAd .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+#hAd .ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 17px Fredoka}
+#hAd .shout{font:700 clamp(24px,7.4vw,34px)/1.05 Fredoka;color:#ffe14d;text-shadow:0 3px 0 rgba(0,0,0,.45);animation:shout 1.2s ease-in-out infinite alternate;max-width:340px}
+@keyframes shout{to{transform:scale(1.06) rotate(-1.5deg)}}
+#hAd .art{width:min(78vw,300px);aspect-ratio:1;border-radius:28px;overflow:hidden;border:4px solid rgba(255,255,255,.85);box-shadow:0 0 50px rgba(255,255,255,.25)}
+#hAd .art svg{width:100%;height:100%;display:block}
+#hAd h2{margin:2px 0 0;font:700 34px Fredoka;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+#hAd .tip{min-height:44px;font:800 17px Nunito;max-width:320px;transition:opacity .4s}
+#hAd .go{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#3a2a00;background:linear-gradient(#ffe14d,#ffb020);border:3px solid #fff;border-radius:16px;padding:10px 24px;font:700 22px Fredoka;box-shadow:0 5px 0 rgba(0,0,0,.35);animation:shout .8s ease-in-out infinite alternate}
+#hAd .bar{width:min(78vw,300px);height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}
+#hAd .bar i{display:block;height:100%;width:0;background:#ffe14d}
+#hAd .cls{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);background:#fff;color:#2b3550;border-radius:23px;padding:10px 16px;font:900 15px Nunito;box-shadow:0 3px 0 rgba(0,0,0,.3)}
 /* admin */
 .adm .btn{min-height:46px;font-size:18px}
 .adm .two{display:flex;gap:8px}
@@ -352,6 +367,17 @@ label.f{display:block;text-align:left;font-weight:900;font-size:14px;margin:10px
   </div></div>
 
   <div id="ad" hidden><div class="small" style="color:#c9d4f5;font-size:18px">Carregando anúncio…</div></div>
+  <div id="hAd" hidden>
+    <span class="lbl">ANÚNCIO</span>
+    <div class="ring" id="hRing"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="rgba(0,0,0,.3)" stroke="rgba(255,255,255,.25)" stroke-width="4"/><circle id="hArc" cx="23" cy="23" r="19" fill="none" stroke="#ffe14d" stroke-width="4" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="0"/></svg><b id="hCnt">40</b></div>
+    <button class="cls" id="hClose" hidden>✕ Pegar prêmio</button>
+    <div class="shout">JOGUE ESSE OUTRO JOGO MEU TAMBÉM!</div>
+    <div class="art" id="hArt"></div>
+    <h2 id="hName">Cometa Fúria</h2>
+    <div class="tip" id="hTip"></div>
+    <a class="go" id="hGo" href="#" target="_blank" rel="noopener">Jogar agora ▶</a>
+    <div class="bar"><i id="hBar"></i></div>
+  </div>
   <div id="toast"></div>
 </div>
 
@@ -500,17 +526,35 @@ function clearTriple(g){
   else if(combo>=2)popText(cx,cy-30,'Combo x'+combo+'!');
   setTimeout(()=>{g.forEach(t=>{t.st='gone';t.el.remove();t.el=null});tray=tray.filter(t=>t.st==='tray');hist=hist.filter(t=>t.st==='tray');placeTray();checkWin()},300)}
 function checkWin(){if(tiles.every(t=>t.st==='gone')&&playing){playing=false;setTimeout(win,350)}}
-/* ---------- anúncios de verdade (AdMob no app Android) ---------- */
+/* ---------- anúncios: AdMob no app Android; no site, anúncio dos outros jogos do dono ---------- */
 const HASADS=!!(window.AndroidBridge&&window.AndroidBridge.showAd);
-const canReward=()=>HASADS||adFree;
+const canReward=()=>true;
 const BOP={undo:30,wand:60,shuf:40};
-let adCb=null;
+const HOUSE=[
+ {name:'Cometa Fúria',url:'https://claude.ai/artifact/HpRgSPbqqW9VF5NTQXVYT5',bg:'radial-gradient(120% 80% at 50% 0%,#2a2f7a,#0b1030 70%)',
+  tips:['🚀 Pilote sua nave pelo espaço!','👾 Destrua hordas de monstros espaciais!','💥 Supernova, mísseis, laser e muito mais!','👑 Derrote os chefões gigantes!','⭐ Fique cada vez mais forte!'],
+  art:'<svg viewBox="0 0 300 300"><rect width="300" height="300" fill="#0b1030"/><g fill="#fff"><g><circle cx="30" cy="20" r="2"/><circle cx="120" cy="60" r="1.5"/><circle cx="250" cy="30" r="2"/><circle cx="200" cy="120" r="1.5"/><circle cx="60" cy="150" r="2"/><circle cx="270" cy="200" r="1.5"/><circle cx="20" cy="250" r="1.5"/><circle cx="160" cy="260" r="2"/><animateTransform attributeName="transform" type="translate" from="0 -300" to="0 0" dur="3s" repeatCount="indefinite"/></g><g transform="translate(0 300)"><circle cx="30" cy="20" r="2"/><circle cx="120" cy="60" r="1.5"/><circle cx="250" cy="30" r="2"/><circle cx="200" cy="120" r="1.5"/><circle cx="60" cy="150" r="2"/><circle cx="270" cy="200" r="1.5"/><circle cx="20" cy="250" r="1.5"/><circle cx="160" cy="260" r="2"/><animateTransform attributeName="transform" type="translate" from="0 0" to="0 300" dur="3s" repeatCount="indefinite"/></g></g><circle cx="240" cy="70" r="30" fill="#ff5d73" opacity=".85"/><g><g fill="#7ee04a" stroke="#2b3550" stroke-width="3"><path d="M60 70 C60 50 100 50 100 70 L104 86 H56Z"/><circle cx="72" cy="72" r="5" fill="#fff"/><circle cx="88" cy="72" r="5" fill="#fff"/></g><animateTransform attributeName="transform" type="translate" values="0 0;30 10;0 0" dur="2.4s" repeatCount="indefinite"/></g><g><g fill="#b98cff" stroke="#2b3550" stroke-width="3"><path d="M190 120 C190 100 230 100 230 120 L234 136 H186Z"/><circle cx="202" cy="122" r="5" fill="#fff"/><circle cx="218" cy="122" r="5" fill="#fff"/></g><animateTransform attributeName="transform" type="translate" values="0 0;-40 6;0 0" dur="2s" repeatCount="indefinite"/></g><g fill="#ffe14d"><rect x="146" y="160" width="8" height="22" rx="4"><animate attributeName="y" from="190" to="-30" dur=".7s" repeatCount="indefinite"/></rect><rect x="146" y="160" width="8" height="22" rx="4"><animate attributeName="y" from="190" to="-30" dur=".7s" begin=".35s" repeatCount="indefinite"/></rect></g><g><path d="M150 180 L178 262 L150 250 L122 262Z" fill="#e8ecf7" stroke="#2b3550" stroke-width="5" stroke-linejoin="round"/><circle cx="150" cy="218" r="11" fill="#4cc3ff" stroke="#2b3550" stroke-width="4"/><path d="M136 256 L150 292 L164 256Z" fill="#ffb020"><animate attributeName="opacity" values="1;.5;1" dur=".2s" repeatCount="indefinite"/></path><animateTransform attributeName="transform" type="translate" values="-30 0;30 0;-30 0" dur="3s" repeatCount="indefinite"/></g><g><circle cx="80" cy="76" r="0" fill="#ffb020"><animate attributeName="r" values="0;26;0" dur="2.4s" begin="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;0" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></circle></g></svg>'},
+ {name:'Asteroide S.A.',url:'https://claude.ai/artifact/S5ed4cMU6UcR31zAR4xpKM',bg:'radial-gradient(120% 80% at 50% 0%,#5a2d8a,#1b0f33 70%)',
+  tips:['⛏️ Monte sua mineradora espacial!','💎 Cristais e pedras cada vez mais valiosas!','🛗 Elevador, foguete e mineradores trabalhando!','🌍 100 mundos para desbloquear!','💰 Fique bilionário no espaço!'],
+  art:'<svg viewBox="0 0 300 300"><rect width="300" height="300" fill="#1b0f33"/><g fill="#fff"><circle cx="40" cy="40" r="2"/><circle cx="260" cy="50" r="1.5"/><circle cx="230" cy="250" r="2"/><circle cx="30" cy="220" r="1.5"/></g><g><circle cx="150" cy="190" r="95" fill="#8a6a55" stroke="#4a3528" stroke-width="6"/><circle cx="110" cy="160" r="16" fill="#6e5243"/><circle cx="190" cy="230" r="22" fill="#6e5243"/><circle cx="200" cy="150" r="10" fill="#6e5243"/><animateTransform attributeName="transform" type="rotate" from="0 150 190" to="360 150 190" dur="20s" repeatCount="indefinite"/></g><g><path d="M120 200 L135 175 L150 200 L135 225Z" fill="#4cc3ff" stroke="#fff" stroke-width="3"/><path d="M180 190 L190 172 L200 190 L190 208Z" fill="#ff7ad1" stroke="#fff" stroke-width="3"/><animate attributeName="opacity" values="1;.4;1" dur="1.2s" repeatCount="indefinite"/></g><g transform="translate(150 96)"><circle r="22" fill="#e8ecf7" stroke="#2b3550" stroke-width="4"/><path d="M-12 -6 H12 V8 H-12Z" fill="#4cc3ff" stroke="#2b3550" stroke-width="3"/><rect x="-16" y="18" width="32" height="30" rx="8" fill="#ff8a2b" stroke="#2b3550" stroke-width="4"/><g><path d="M14 22 L44 -4" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M30 -16 C40 -14 50 -4 52 8 C46 -2 38 -8 30 -16Z" fill="#cfd6e0" stroke="#2b3550" stroke-width="3"/><animateTransform attributeName="transform" type="rotate" values="0 14 22;50 14 22;0 14 22" dur=".6s" repeatCount="indefinite"/></g></g><g font-family="Fredoka" font-weight="700" font-size="24" fill="#ffe14d" stroke="#7a4a00" stroke-width="1"><text x="200" y="110">+$<animate attributeName="y" values="120;60" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.2s" repeatCount="indefinite"/></text><text x="70" y="110">+$<animate attributeName="y" values="130;70" dur="1.2s" begin=".6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.2s" begin=".6s" repeatCount="indefinite"/></text></g></svg>'}];
+const AD_SECS=40;
+let adCb=null,hTimer=0,hLeft=0,hTipI=0,hGame=null;
+function houseAd(cb){adCb=cb;hGame=HOUSE[Math.floor(Math.random()*HOUSE.length)];
+  const h=$('hAd');h.style.background=hGame.bg;$('hArt').innerHTML=hGame.art;$('hName').textContent=hGame.name;$('hGo').href=hGame.url;
+  hTipI=0;$('hTip').textContent=hGame.tips[0];hLeft=AD_SECS;$('hCnt').textContent=hLeft;$('hArc').style.strokeDashoffset='0';$('hBar').style.width='0';
+  $('hRing').hidden=false;$('hClose').hidden=true;h.hidden=false;tone(523,.15,'triangle',.07,1.5);tone(784,.2,'triangle',.07,1,.15);
+  clearInterval(hTimer);hTimer=setInterval(()=>{if(document.hidden)return;hLeft--;const done=AD_SECS-hLeft;
+    $('hCnt').textContent=Math.max(hLeft,0);$('hArc').style.strokeDashoffset=(119.4*done/AD_SECS).toFixed(1);$('hBar').style.width=(100*done/AD_SECS)+'%';
+    if(done%8===0){hTipI=(hTipI+1)%hGame.tips.length;const t=$('hTip');t.style.opacity=0;setTimeout(()=>{t.textContent=hGame.tips[hTipI];t.style.opacity=1},400)}
+    if(hLeft<=0){clearInterval(hTimer);$('hRing').hidden=true;$('hClose').hidden=false;tone(1047,.2,'triangle',.08,1)}},1000)}
+$('hClose').addEventListener('click',()=>{$('hAd').hidden=true;clearInterval(hTimer);$('hArt').innerHTML='';const c=adCb;adCb=null;c&&c()});
 window.onAdResult=r=>{$('ad').hidden=true;const c=adCb;adCb=null;
-  if(r==='ok'){c&&c()}else if(r==='skip')toast('Assista o anúncio até o fim para ganhar o prêmio');else toast('Nenhum anúncio disponível agora. Tente de novo em instantes.')};
+  if(r==='ok'){c&&c()}else if(r==='skip')toast('Assista o anúncio até o fim para ganhar o prêmio');else houseAd(c)};
 function showAd(cb){audio();
   if(adFree){cb();return}
-  if(!HASADS)return;
-  if(adCb)return;adCb=cb;$('ad').hidden=false;
+  if(adCb)return;
+  if(!HASADS){houseAd(cb);return}
+  adCb=cb;$('ad').hidden=false;
   try{AndroidBridge.showAd()}catch(e){window.onAdResult('none')}
 }
 /* ---------- poderes ---------- */
@@ -637,7 +681,7 @@ $('swVib').addEventListener('click',()=>{SV.vib=!SV.vib;sw($('swVib'),SV.vib);sa
 const SHOP=[{k:'undo',n:3,p:90,t:'Desfazer'},{k:'wand',n:3,p:150,t:'Varinha'},{k:'shuf',n:3,p:120,t:'Embaralhar'},{promo:1,p:200,t:'Pacote promoção',s:'2 de cada poder'}];
 function shopUI(){const ic={undo:$('bUndo').querySelector('svg').outerHTML,wand:$('bWand').querySelector('svg').outerHTML,shuf:$('bShuf').querySelector('svg').outerHTML};
   const coin='<svg class="coin" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#ffc21f" stroke="#b97700" stroke-width="2"/></svg>';
-  let h=HASADS?'<div class="it promo" style="border-color:#5aa8ff;background:#eef6ff"><div class="ic" style="background:radial-gradient(#5aa8ff,#2f74dd)">'+PLAY+'</div><div class="tx">Moedas grátis<small>'+(adFree?'Ganhe +40 de presente':'Assista um anúncio: +40')+'</small></div><button class="btn b" data-ad>Ganhar</button></div>':'';
+  let h=canReward()?'<div class="it promo" style="border-color:#5aa8ff;background:#eef6ff"><div class="ic" style="background:radial-gradient(#5aa8ff,#2f74dd)">'+PLAY+'</div><div class="tx">Moedas grátis<small>'+(adFree?'Ganhe +40 de presente':'Assista um anúncio: +40')+'</small></div><button class="btn b" data-ad>Ganhar</button></div>':'';
   SHOP.forEach((s,i)=>{h+='<div class="it'+(s.promo?' promo':'')+'"><div class="ic">'+(s.promo?ic.wand:ic[s.k])+'<b>'+(s.promo?'x6':'x'+s.n)+'</b></div><div class="tx">'+s.t+'<small>'+(s.s||'Use quando quiser')+'</small></div><button class="btn y" data-buy="'+i+'"'+(SV.coins<s.p?' disabled':'')+'>'+coin+s.p+'</button></div>'});
   $('shopL').innerHTML=h;
   $('shopL').querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>{const s=SHOP[+b.dataset.buy];if(SV.coins<s.p)return;SV.coins-=s.p;
@@ -748,7 +792,7 @@ $('backB').addEventListener('click',()=>{$('mWin').hidden=true;$('mLose').hidden
 addEventListener('resize',()=>{sizeFx();if($('home').hidden)layout()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 window.cometaPause=save;
-window.cometaBack=()=>{if(!$('ad').hidden)return'ok';const open=[...document.querySelectorAll('.modal')].filter(m=>!m.hidden);
+window.cometaBack=()=>{if(!$('ad').hidden||!$('hAd').hidden)return'ok';const open=[...document.querySelectorAll('.modal')].filter(m=>!m.hidden);
   if(open.length){const m=open[open.length-1];if(m.id!=='mWin'&&m.id!=='mLose')m.hidden=true;return'ok'}
   if($('home').hidden){showHome();return'ok'}return'exit'};
 coinsUI();boUI();sizeFx();showHome();
