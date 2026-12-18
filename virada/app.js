@@ -129,7 +129,7 @@
   /* ---------------- carrinho ---------------- */
   let carrinho = [];
   try { carrinho = JSON.parse(localStorage.getItem("virada-carrinho") || "[]").filter(id => id === PASSE || porId[id]); } catch { carrinho = []; }
-  const salvar = () => localStorage.setItem("virada-carrinho", JSON.stringify(carrinho));
+  const salvar = () => { try { localStorage.setItem("virada-carrinho", JSON.stringify(carrinho)); } catch {} };
   const somaTudo = CURSOS.reduce((s, c) => s + c.preco, 0);
   const itensDetalhe = () => carrinho.map(id => id === PASSE
     ? { id, nome: "Passe Livre · todos os cursos", preco: CONFIG.passeLivre, dias: "∞" }
