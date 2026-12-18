@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Grau Urbano</title>
+<meta name="claude:search" content="Jogo 3D de moto em que você empina (dá grau) pelas ruas de uma cidade realista com prédios, casas com caixa d'água, lojas, trânsito, postes com fiação e praça. Segure GRAU para levantar a roda, equilibre na zona verde e some pontos por metros empinados, com missões, recordes, três motos liberadas, cores e modo noite. Parecido com jogos de wheelie e simuladores de moto de rua, com controles de toque e teclado.">
+<meta name="theme-color" content="#14161b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f4f1ea;--dim:#b9b4a8;--accent:#ffc21a;--hot:#ff5a36;--ok:#3ddc84;--panel:rgba(16,17,21,.86);
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#14161b;color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;
+  user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,.big{font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.02;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* carregando */
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#14161b;z-index:50;transition:opacity .5s}
+#load.out{opacity:0;pointer-events:none}
+#load h1{font-size:52px;color:var(--accent);text-align:center}
+#load p{color:var(--dim);text-align:center;margin:8px 0 0}
+
+/* garagem */
+#menu{position:fixed;inset:0;z-index:20;display:flex;pointer-events:none}
+#menu.hide{display:none}
+#panel{pointer-events:auto;width:min(440px,100%);height:100%;overflow-y:auto;padding:calc(22px + var(--sat)) 22px calc(22px + var(--sab)) calc(22px + var(--sal));
+  background:linear-gradient(90deg,rgba(14,15,19,.94) 70%,rgba(14,15,19,0))}
+#panel h1{font-size:50px;color:var(--accent)}
+#panel h1 span{color:var(--ink)}
+.sub{color:var(--dim);margin:6px 0 18px;font-weight:500}
+#panel h2{font-size:20px;margin:18px 0 8px;color:var(--ink)}
+.bikes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bk{background:#23252c;border:2px solid transparent;border-radius:12px;padding:10px 8px;text-align:left;min-height:44px}
+.bk b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:17px;line-height:1.1}
+.bk small{display:block;color:var(--dim);font-size:13px;line-height:1.25;margin-top:3px}
+.bk.on{border-color:var(--accent);background:#2e2a1c}
+.stats{margin-top:10px;display:grid;gap:5px}
+.st{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:8px;font-size:14px;color:var(--dim)}
+.st i{display:block;height:8px;border-radius:4px;background:#30333b;overflow:hidden}
+.st i::before{content:"";display:block;height:100%;width:var(--w);background:var(--accent);border-radius:4px;transition:width .3s}
+.cores{display:flex;flex-wrap:wrap;gap:8px}
+.cor{width:40px;height:40px;border-radius:50%;border:3px solid #ffffff22;background:var(--c)}
+.cor.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tg{background:#23252c;border:2px solid transparent;border-radius:10px;padding:10px;min-height:44px;font-weight:700;font-size:15px;text-align:left}
+.tg.on{border-color:var(--accent);background:#2e2a1c}
+#play{margin-top:20px;width:100%;min-height:58px;border:0;border-radius:14px;background:var(--accent);color:#1a1405;
+  font-family:Anton,Impact,sans-serif;font-size:26px;letter-spacing:.03em;box-shadow:0 6px 0 #b8860b}
+#play:active{transform:translateY(3px);box-shadow:0 3px 0 #b8860b}
+.miss{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.miss li{display:flex;gap:10px;align-items:center;background:#1d1f25;border-radius:10px;padding:8px 10px;font-size:15px}
+.miss li::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #555a66}
+.miss li.ok{color:var(--dim)}
+.miss li.ok::before{background:var(--ok);border-color:var(--ok)}
+.recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rec{background:#1d1f25;border-radius:10px;padding:8px 10px}
+.rec b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;color:var(--accent)}
+.rec small{color:var(--dim);font-size:13px}
+.help{color:var(--dim);font-size:14px;margin-top:14px}
+.help kbd{background:#2a2d35;border-radius:5px;padding:1px 6px;font:700 13px Barlow,sans-serif;color:var(--ink)}
+@media (max-aspect-ratio:1/1){
+  #menu{align-items:flex-end}
+  #panel{width:100%;height:58%;padding:18px 18px calc(18px + var(--sab));background:linear-gradient(0deg,rgba(14,15,19,.96) 78%,rgba(14,15,19,0));padding-top:40px}
+  #panel h1{font-size:40px}
+}
+
+/* HUD */
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none}
+#hud.hide{display:none}
+.tl{position:absolute;top:calc(12px + var(--sat));left:calc(14px + var(--sal))}
+.vel{font-family:Anton,Impact,sans-serif;font-size:46px;line-height:1;text-shadow:0 2px 8px #000a}
+.vel small{font-family:Barlow,sans-serif;font-weight:800;font-size:14px;color:var(--dim);margin-left:4px}
+.tc{position:absolute;top:calc(12px + var(--sat));left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 8px #000a}
+.pts{font-family:Anton,Impact,sans-serif;font-size:34px;line-height:1}
+.pts small{display:block;font-family:Barlow,sans-serif;font-weight:800;font-size:13px;color:var(--dim)}
+.tr{position:absolute;top:calc(10px + var(--sat));right:calc(10px + var(--sar));display:flex;gap:8px;pointer-events:auto}
+.ib{width:46px;height:46px;border-radius:12px;border:0;background:rgba(15,16,20,.7);color:var(--ink);font-weight:800;font-size:18px;display:grid;place-items:center}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#grauBox{position:absolute;left:50%;top:calc(70px + var(--sat));transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .2s}
+#grauBox.on{opacity:1}
+#grauM{font-family:Anton,Impact,sans-serif;font-size:56px;line-height:1;color:var(--accent);text-shadow:0 3px 12px #000c}
+#grauX{font-weight:800;font-size:15px;text-shadow:0 2px 6px #000}
+#gauge{width:150px;height:86px;display:block;margin:0 auto}
+#pop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;font-family:Anton,Impact,sans-serif;font-size:40px;
+  color:var(--ink);text-shadow:0 3px 14px #000d;opacity:0;white-space:nowrap}
+#pop small{display:block;font-size:24px;color:var(--accent)}
+#pop.show{animation:pop 1.6s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%)}}
+#toast{position:absolute;left:50%;top:calc(150px + var(--sat));transform:translateX(-50%);background:var(--ok);color:#06210f;font-weight:800;
+  padding:8px 16px;border-radius:999px;opacity:0;transition:opacity .3s;white-space:nowrap;font-size:15px}
+#toast.on{opacity:1}
+
+/* controles de toque */
+#pad{position:fixed;inset:0;z-index:15;pointer-events:none}
+#pad.hide{display:none}
+.cb{position:absolute;pointer-events:auto;border:0;border-radius:50%;display:grid;place-items:center;
+  background:rgba(20,21,26,.55);color:var(--ink);border:2px solid #ffffff30;font-family:Anton,Impact,sans-serif;font-size:17px;letter-spacing:.03em;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);touch-action:none}
+.cb.dn{background:rgba(255,194,26,.35);border-color:var(--accent)}
+.cb svg{width:34px;height:34px;fill:currentColor}
+#bL{left:calc(18px + var(--sal));bottom:calc(22px + var(--sab));width:84px;height:84px}
+#bR{left:calc(116px + var(--sal));bottom:calc(22px + var(--sab));width:84px;height:84px}
+#bG{right:calc(18px + var(--sar));bottom:calc(22px + var(--sab));width:104px;height:104px;background:rgba(255,194,26,.85);color:#1a1405;border-color:#fff8;font-size:24px}
+#bG.dn{background:#fff0b0}
+#bA{right:calc(134px + var(--sar));bottom:calc(30px + var(--sab));width:86px;height:86px;font-size:15px}
+#bF{right:calc(40px + var(--sar));bottom:calc(140px + var(--sab));width:70px;height:70px;font-size:14px}
+@media (max-width:560px){
+  #bL{left:calc(14px + var(--sal));width:72px;height:72px}#bR{left:calc(96px + var(--sal));width:72px;height:72px}
+  #bG{right:calc(16px + var(--sar));bottom:calc(24px + var(--sab));width:96px;height:96px}
+  #bA{right:calc(120px + var(--sar));bottom:calc(112px + var(--sab));width:76px;height:76px}
+  #bF{right:calc(26px + var(--sar));bottom:calc(136px + var(--sab));width:64px;height:64px}
+  .tc{left:calc(14px + var(--sal));transform:none;top:calc(64px + var(--sat));text-align:left}
+  .pts{font-size:26px}.vel{font-size:40px}
+  #grauBox{top:calc(120px + var(--sat))}#grauM{font-size:46px}
+}
+@media (pointer:fine){#pad{display:none}}
+@media (prefers-reduced-motion:reduce){#pop.show{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="load"><div><h1>GRAU URBANO</h1><p id="loadTxt">Montando a cidade…</p></div></div>
+
+<div id="menu" class="hide">
+  <div id="panel">
+    <h1>GRAU <span>URBANO</span></h1>
+    <p class="sub">Empina pela cidade. Segura o grau na zona verde e não deixa a moto virar.</p>
+
+    <h2>Moto</h2>
+    <div class="bikes" id="bikes"></div>
+    <div class="stats" id="stats"></div>
+
+    <h2>Cor</h2>
+    <div class="cores" id="cores"></div>
+
+    <h2>Opções</h2>
+    <div class="opts">
+      <button class="tg" id="oTarde">Fim de tarde</button>
+      <button class="tg" id="oNoite">Noite</button>
+      <button class="tg" id="oAssist">Ajuda no equilíbrio</button>
+      <button class="tg" id="oSom">Som do motor</button>
+    </div>
+
+    <button id="play">ACELERAR</button>
+
+    <h2>Recordes</h2>
+    <div class="recs" id="recs"></div>
+
+    <h2>Missões</h2>
+    <ul class="miss" id="miss"></ul>
+
+    <p class="help"><kbd>W</kbd> ou <kbd>↑</kbd> acelera · <kbd>S</kbd> ou <kbd>↓</kbd> freia · <kbd>A</kbd> <kbd>D</kbd> vira ·
+      <kbd>Espaço</kbd> dá grau · <kbd>C</kbd> troca a câmera · <kbd>R</kbd> volta pra rua · <kbd>Esc</kbd> garagem.<br>
+      No celular: segure <b>GRAU</b> pra subir, <b>ACEL.</b> pra manter, <b>FREIO</b> pra baixar a roda.</p>
+  </div>
+</div>
+
+<div id="hud" class="hide">
+  <div class="tl"><div class="vel"><span id="vel">0</span><small>km/h</small></div></div>
+  <div class="tc"><div class="pts"><span id="pts">0</span><small id="ptsL">pontos</small></div></div>
+  <div class="tr">
+    <button class="ib" id="hCam" aria-label="Trocar câmera"><svg viewBox="0 0 24 24"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+    <button class="ib" id="hReset" aria-label="Voltar pra rua"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg></button>
+    <button class="ib" id="hMenu" aria-label="Garagem"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+  <div id="grauBox">
+    <div id="grauM">0 m</div>
+    <div id="grauX">GRAU</div>
+    <svg id="gauge" viewBox="0 0 150 86" aria-hidden="true">
+      <path d="M15 78 A60 60 0 0 1 135 78" stroke="#ffffff30" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path id="gZone" stroke="#3ddc84" stroke-width="10" fill="none"/>
+      <path id="gDanger" stroke="#ff5a36" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <line id="gNeedle" x1="75" y1="78" x2="75" y2="26" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="75" cy="78" r="6" fill="#fff"/>
+    </svg>
+  </div>
+  <div id="pop"></div>
+  <div id="toast"></div>
+</div>
+
+<div id="pad" class="hide">
+  <button class="cb" id="bL" data-k="left" aria-label="Virar à esquerda"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8z"/></svg></button>
+  <button class="cb" id="bR" data-k="right" aria-label="Virar à direita"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8z"/></svg></button>
+  <button class="cb" id="bF" data-k="brake">FREIO</button>
+  <button class="cb" id="bA" data-k="gas">ACEL.</button>
+  <button class="cb" id="bG" data-k="grau">GRAU</button>
+</div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
