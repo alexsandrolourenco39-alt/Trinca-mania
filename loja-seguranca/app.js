@@ -90,6 +90,11 @@
   }));
   desenhar();
 
+  $$("[data-comprar]").forEach(a => {
+    a.href = linkCompra(porId[a.dataset.comprar]);
+    a.target = "_blank"; a.rel = "noopener sponsored nofollow";
+  });
+
   /* ---------- painel de detalhes ---------- */
   const painel = $("#painel");
   let ultimoFoco = null;
@@ -137,8 +142,6 @@
     const d = e.target.closest("[data-detalhe]");
     if (d) { abrir(d.dataset.detalhe); return; }
     if (e.target.closest("[data-fechar]")) fechar();
-    const cmp = e.target.closest("[data-comprar]");
-    if (cmp) { e.preventDefault(); window.open(linkCompra(porId[cmp.dataset.comprar]), "_blank", "noopener"); }
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !painel.hidden) fechar(); });
   const m = location.hash.match(/^#p\/(.+)$/);
