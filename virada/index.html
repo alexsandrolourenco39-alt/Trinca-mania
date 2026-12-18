@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virada · cursos curtos, com data pra terminar</title>
+<meta name="description" content="Cursos de 7, 14, 21 e 30 dias sobre dinheiro, saúde, rotina e carreira. Um passo por dia, em português claro. Pagamento por Pix.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Caveat:wght@500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231E2A44'/><path d='M8 17l5 5 11-12' stroke='%23FFE15A' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+</head>
+<body>
+
+<header class="topo">
+  <a href="#" class="marca">Virada<svg viewBox="0 0 40 20" width="30" height="15" aria-hidden="true"><path d="M3 11l8 6L37 3" stroke="#D33F2F" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <nav class="menu" id="menu">
+    <a href="#cursos">Cursos</a>
+    <a href="#passe">Passe livre</a>
+    <a href="#como">Como funciona</a>
+    <a href="#duvidas">Dúvidas</a>
+  </nav>
+  <button class="sacola-btn" id="abrir-sacola" aria-label="Abrir carrinho">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+    <span>Carrinho</span>
+    <b id="sacola-qtd">0</b>
+  </button>
+  <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+</header>
+
+<main>
+
+<section class="abertura">
+  <div class="abertura-txt">
+    <p class="rabisco">começa segunda?</p>
+    <h1>Cursos curtos,<br>com <mark>data pra terminar</mark>.</h1>
+    <p class="lead">Nada de curso de 80 horas que você para na aula 3. Aqui cada curso tem um prazo: 7, 14, 21 ou 30 dias. Uma tarefa por dia, em português de gente, pra você ver resultado e não desistir no meio.</p>
+    <div class="acoes">
+      <a href="#cursos" class="btn btn-tinta">Escolher meu curso</a>
+      <a href="#passe" class="btn btn-papel">Quero todos</a>
+    </div>
+    <ul class="provas">
+      <li><b>30</b> cursos</li>
+      <li><b>Pix</b> na hora</li>
+      <li><b>7 dias</b> de garantia</li>
+    </ul>
+  </div>
+
+  <div class="calendario" aria-hidden="true">
+    <div class="cal-argolas"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="cal-folha">
+      <div class="cal-cabeca"><span>meu desafio</span><span class="cal-mes" id="cal-mes">mês</span></div>
+      <div class="cal-dias" id="cal-dias"></div>
+      <p class="cal-nota">dia <span id="cal-hoje">12</span>. faltam <span id="cal-faltam">18</span>. <u>não para agora</u></p>
+    </div>
+  </div>
+</section>
+
+<!-- prazos -->
+<section class="prazos" aria-label="Filtrar por prazo">
+  <p class="prazos-tit">Quanto tempo você tem?</p>
+  <div class="prazos-lista" id="prazos"></div>
+</section>
+
+<!-- cursos -->
+<section class="cursos" id="cursos">
+  <div class="cabeca-secao">
+    <h2>Os cursos</h2>
+    <p class="rabisco rabisco-dir">escolhe um e começa hoje</p>
+  </div>
+  <div class="areas" id="areas" role="tablist"></div>
+  <p class="contagem" id="contagem"></p>
+  <div class="grade" id="grade"></div>
+</section>
+
+<!-- passe livre -->
+<section class="passe" id="passe">
+  <div class="passe-ticket">
+    <div class="passe-esq">
+      <p class="passe-tag">Passe Livre</p>
+      <h2>Todos os 30 cursos.<br>Pague uma vez só.</h2>
+      <p>Faz um agora, outro mês que vem. O acesso é seu, sem mensalidade e sem prazo pra acabar.</p>
+      <ul class="passe-lista">
+        <li>Os 30 cursos atuais</li>
+        <li>Todos os cursos novos que entrarem</li>
+        <li>Planilhas, cardápios e modelos de todos eles</li>
+      </ul>
+    </div>
+    <div class="passe-dir">
+      <p class="passe-de">se comprasse separado: <s id="passe-soma">R$ 1.000</s></p>
+      <p class="passe-preco"><small>R$</small><span id="passe-preco">97</span></p>
+      <p class="passe-parc">à vista no Pix</p>
+      <button class="btn btn-amarelo" id="add-passe">Quero o Passe Livre</button>
+    </div>
+  </div>
+</section>
+
+<!-- como funciona -->
+<section class="como" id="como">
+  <div class="cabeca-secao"><h2>Como funciona a compra</h2></div>
+  <ol class="passos">
+    <li><span class="passo-n">1</span><h3>Escolhe e paga no Pix</h3><p>Coloca no carrinho, finaliza e paga pelo QR Code ou pelo Pix copia e cola. O valor já vem certinho.</p></li>
+    <li><span class="passo-n">2</span><h3>Manda o comprovante</h3><p>Um botão abre o WhatsApp com seu pedido escrito. É só anexar o comprovante e enviar.</p></li>
+    <li><span class="passo-n">3</span><h3>Recebe e começa</h3><p>Você recebe o material do curso no seu WhatsApp e no e-mail. Dia 1 começa quando você quiser.</p></li>
+  </ol>
+  <div class="garantia">
+    <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="#1E2A44" stroke-width="2.5" stroke-dasharray="4 3"/><path d="M20 33l8 8 16-18" stroke="#2E7D4F" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>
+      <h3>Não gostou? Devolvo seu dinheiro.</h3>
+      <p>Você tem 7 dias depois da compra pra pedir o reembolso, sem precisar explicar nada. Isso é lei (art. 49 do Código de Defesa do Consumidor) e a gente cumpre sem enrolação.</p>
+    </div>
+  </div>
+</section>
+
+<!-- dúvidas -->
+<section class="duvidas" id="duvidas">
+  <div class="cabeca-secao"><h2>Dúvidas</h2></div>
+  <div class="lista-duvidas">
+    <details><summary>Os cursos são em vídeo?</summary><p>Cada curso vem em um material passo a passo, dividido por dia, com as planilhas, cardápios ou modelos daquele tema. Você lê no celular, em poucos minutos por dia, e faz a tarefa do dia.</p></details>
+    <details><summary>Em quanto tempo recebo depois de pagar?</summary><p>Assim que o comprovante chega no WhatsApp. Em horário comercial costuma ser em minutos.</p></details>
+    <details><summary>E se eu não conseguir fazer todo dia?</summary><p>Sem problema. O prazo é um guia, não uma prova. Se pular um dia, continua de onde parou. O material é seu.</p></details>
+    <details><summary>"Hábitos de Quem Enriquece" vai me deixar rico?</summary><p>Não vamos mentir pra você: ninguém fica rico em 21 dias, nem em uma semana. O curso troca hábitos que fazem diferença em anos. Desconfie de quem promete dinheiro rápido.</p></details>
+    <details><summary>O curso de emagrecer substitui nutricionista?</summary><p>Não. É um plano de reeducação alimentar com comida comum. Se você tem diabetes, pressão alta, é gestante ou tem qualquer condição de saúde, converse com um profissional antes.</p></details>
+    <details><summary>Posso dar um curso de presente?</summary><p>Pode. No pagamento, coloque o WhatsApp de quem vai receber, ou avise na mensagem que a gente manda pra pessoa.</p></details>
+  </div>
+</section>
+
+<section class="fim">
+  <p class="rabisco grande">e aí, começa quando?</p>
+  <a href="#cursos" class="btn btn-tinta">Ver os cursos</a>
+</section>
+
+</main>
+
+<footer class="rodape">
+  <div>
+    <a class="marca" href="#">Virada</a>
+    <p>Cursos curtos, feitos pra terminar.</p>
+  </div>
+  <div>
+    <h4>Áreas</h4>
+    <ul id="rodape-areas"></ul>
+  </div>
+  <div>
+    <h4>Fale com a gente</h4>
+    <p id="rodape-contato"></p>
+    <p class="miudo">Os resultados dependem da dedicação de cada um. Os cursos são educativos e não substituem orientação médica, nutricional, psicológica ou financeira individual.</p>
+  </div>
+  <p class="rodape-fim">&copy; <span id="ano"></span> Virada</p>
+</footer>
+
+<!-- detalhes do curso -->
+<div class="modal" id="detalhe" hidden>
+  <div class="modal-fundo" data-fechar></div>
+  <article class="ficha" role="dialog" aria-modal="true" aria-labelledby="ficha-tit">
+    <button class="fechar" data-fechar aria-label="Fechar">&times;</button>
+    <div id="ficha-conteudo"></div>
+  </article>
+</div>
+
+<!-- carrinho -->
+<div class="modal lateral" id="sacola" hidden>
+  <div class="modal-fundo" data-fechar></div>
+  <aside class="sacola" role="dialog" aria-modal="true" aria-labelledby="sacola-tit">
+    <div class="sacola-topo"><h2 id="sacola-tit">Seu carrinho</h2><button class="fechar" data-fechar aria-label="Fechar">&times;</button></div>
+    <div class="sacola-itens" id="sacola-itens"></div>
+    <div class="sacola-pe" id="sacola-pe"></div>
+  </aside>
+</div>
+
+<!-- pagamento -->
+<div class="modal" id="pagar" hidden>
+  <div class="modal-fundo" data-fechar></div>
+  <article class="ficha pagamento" role="dialog" aria-modal="true" aria-labelledby="pagar-tit">
+    <button class="fechar" data-fechar aria-label="Fechar">&times;</button>
+    <div id="pagar-conteudo"></div>
+  </article>
+</div>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script src="qrcode.js"></script>
+<script src="cursos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
