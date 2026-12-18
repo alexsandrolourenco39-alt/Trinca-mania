@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trinco · segurança digital sem enrolação</title>
+<meta name="description" content="VPN, antivírus, gerenciador de senhas e aparelhos de segurança explicados em português claro. Escolha o que protege você e sua família.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23141414'/><path d='M11 14v-3a5 5 0 0 1 10 0v3' stroke='%23EFEBE3' stroke-width='2.5' fill='none'/><rect x='8' y='14' width='16' height='12' rx='2' fill='%23E5502B'/></svg>">
+</head>
+<body>
+
+<div class="faixa">
+  <p>Antes de comprar qualquer coisa, faça o <a href="#teste">teste de 30 segundos</a>. Às vezes a versão grátis já resolve.</p>
+</div>
+
+<header class="topo">
+  <a href="#" class="marca" aria-label="Trinco, início">
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M11 14v-3a5 5 0 0 1 10 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/><rect x="8" y="14" width="16" height="12" rx="2" fill="#E5502B"/><circle cx="16" cy="19.5" r="1.8" fill="#EFEBE3"/><path d="M16 20v3" stroke="#EFEBE3" stroke-width="1.6"/></svg>
+    <span>Trinco</span>
+  </a>
+  <nav class="menu" id="menu">
+    <a href="#loja">Produtos</a>
+    <a href="#teste">Qual eu preciso?</a>
+    <a href="#comparar">Comparar VPNs</a>
+    <a href="#guia">Guia rápido</a>
+    <a href="#duvidas">Dúvidas</a>
+  </nav>
+  <button class="menu-btn" aria-label="Abrir menu" aria-controls="menu" aria-expanded="false"><span></span><span></span></button>
+</header>
+
+<main>
+
+<!-- ============ ABERTURA ============ -->
+<section class="abertura">
+  <div class="abertura-texto">
+    <p class="sobretitulo">Nº 01 &mdash; Privacidade</p>
+    <h1>Agora mesmo, este site sabe de onde você está acessando.</h1>
+    <p class="lead">E qualquer outro site também. Seu IP entrega a cidade, a operadora e, juntando com outros dados, muito mais. Aqui a gente explica, sem palavra difícil, o que usar para se proteger&nbsp;&mdash; e o que é dinheiro jogado fora.</p>
+    <div class="acoes">
+      <a href="#loja" class="btn btn-escuro">Ver os <span id="total-prod">38</span> produtos</a>
+      <a href="#teste" class="btn btn-linha">Não sei o que preciso</a>
+    </div>
+  </div>
+
+  <aside class="ficha" aria-live="polite">
+    <div class="ficha-topo">
+      <span>Ficha do visitante</span>
+      <span class="ficha-hora" id="ficha-hora">--:--</span>
+    </div>
+    <dl>
+      <div><dt>Seu IP</dt><dd id="ip-ip"><span class="pisca">consultando…</span></dd></div>
+      <div><dt>Cidade</dt><dd id="ip-cidade">&nbsp;</dd></div>
+      <div><dt>Operadora</dt><dd id="ip-org">&nbsp;</dd></div>
+      <div><dt>Aparelho</dt><dd id="ip-aparelho">&nbsp;</dd></div>
+      <div><dt>Conexão protegida?</dt><dd id="ip-status">&nbsp;</dd></div>
+    </dl>
+    <p class="ficha-nota">Esses dados não são guardados por nós. Foram lidos agora, só no seu navegador, para você ver o que qualquer site vê.</p>
+    <span class="carimbo" id="carimbo">exposto</span>
+  </aside>
+</section>
+
+<!-- ============ ATALHOS ============ -->
+<section class="atalhos" aria-label="Por onde começar">
+  <a href="#loja" data-filtro="vpn" class="atalho">
+    <span class="atalho-n">a.</span>
+    <strong>Quero esconder meu IP</strong>
+    <span>Wi-Fi público, ver série de fora, não ser rastreado.</span>
+    <em>VPN &rarr;</em>
+  </a>
+  <a href="#loja" data-filtro="antivirus" class="atalho">
+    <span class="atalho-n">b.</span>
+    <strong>Meu computador está estranho</strong>
+    <span>Lento, abrindo propaganda, programa que eu não instalei.</span>
+    <em>Antivírus &rarr;</em>
+  </a>
+  <a href="#loja" data-filtro="senhas" class="atalho">
+    <span class="atalho-n">c.</span>
+    <strong>Uso a mesma senha pra tudo</strong>
+    <span>Se vazar uma, vazaram todas. Isso tem solução grátis.</span>
+    <em>Senhas &rarr;</em>
+  </a>
+  <a href="#loja" data-filtro="casa" class="atalho">
+    <span class="atalho-n">d.</span>
+    <strong>Quero vigiar a casa ou a loja</strong>
+    <span>Câmera no celular, fechadura com senha, cofre.</span>
+    <em>Casa &rarr;</em>
+  </a>
+</section>
+
+<!-- ============ LOJA ============ -->
+<section class="loja" id="loja">
+  <div class="secao-cabeca">
+    <p class="sobretitulo">Nº 02 &mdash; Catálogo</p>
+    <h2>Tudo que a gente recomenda,<br><em>num lugar só.</em></h2>
+    <p class="secao-sub">Clique em <b>Detalhes</b> para ler o que é bom e o que é ruim de cada um. O botão de compra leva direto para a loja oficial, com o preço do dia.</p>
+  </div>
+
+  <div class="barra-filtros">
+    <div class="chips" role="tablist" id="chips"></div>
+    <label class="busca">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2"/></svg>
+      <input type="search" id="busca" placeholder="Procurar: câmera, grátis, família…" autocomplete="off">
+    </label>
+  </div>
+  <div class="barra-info">
+    <span id="contagem"></span>
+    <label class="so-gratis"><input type="checkbox" id="so-gratis"> Só os que têm versão grátis</label>
+  </div>
+
+  <div class="grade" id="grade"></div>
+  <p class="vazio" id="vazio" hidden>Nada encontrado. Tenta outra palavra, tipo <a href="#" data-busca="vpn">vpn</a> ou <a href="#" data-busca="câmera">câmera</a>.</p>
+</section>
+
+<!-- ============ TESTE ============ -->
+<section class="teste" id="teste">
+  <div class="teste-caixa">
+    <div class="teste-lado">
+      <p class="sobretitulo claro">Nº 03 &mdash; Teste</p>
+      <h2>Qual proteção<br>você precisa?</h2>
+      <p>Três perguntas. No fim a gente monta a sua lista, com o que é obrigatório e o que é opcional.</p>
+      <ol class="teste-passos" id="teste-passos"><li class="ativo">1</li><li>2</li><li>3</li></ol>
+    </div>
+    <div class="teste-corpo" id="teste-corpo"></div>
+  </div>
+</section>
+
+<!-- ============ COMPARAR ============ -->
+<section class="comparar" id="comparar">
+  <div class="secao-cabeca">
+    <p class="sobretitulo">Nº 04 &mdash; Lado a lado</p>
+    <h2>As VPNs, comparadas<br><em>do jeito que importa.</em></h2>
+  </div>
+  <div class="tabela-rolar">
+    <table class="tabela">
+      <thead>
+        <tr><th></th><th>NordVPN</th><th>Surfshark</th><th>Proton VPN</th><th>ExpressVPN</th><th>CyberGhost</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Plano grátis</th><td class="nao">não</td><td class="nao">não</td><td class="sim">sim, sem limite de dados</td><td class="nao">não</td><td class="nao">não</td></tr>
+        <tr><th>Aparelhos</th><td>até 10</td><td class="sim">ilimitados</td><td>até 10 (pago)</td><td>até 8</td><td>até 7</td></tr>
+        <tr><th>Bloqueia anúncios</th><td class="sim">sim</td><td class="sim">sim</td><td class="sim">sim (pago)</td><td class="sim">sim</td><td class="sim">sim</td></tr>
+        <tr><th>Facilidade</th><td>fácil</td><td>fácil</td><td>fácil</td><td class="sim">a mais fácil</td><td>fácil</td></tr>
+        <tr><th>Pra quem</th><td>quem quer o mais completo</td><td>família, muitos aparelhos</td><td>começar sem pagar</td><td>quem não quer pensar</td><td>streaming</td></tr>
+        <tr class="linha-acao"><th></th>
+          <td><a class="mini-btn" data-comprar="nordvpn">ver preço</a></td>
+          <td><a class="mini-btn" data-comprar="surfshark">ver preço</a></td>
+          <td><a class="mini-btn" data-comprar="protonvpn">ver preço</a></td>
+          <td><a class="mini-btn" data-comprar="expressvpn">ver preço</a></td>
+          <td><a class="mini-btn" data-comprar="cyberghost">ver preço</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="nota-tabela">Limites de aparelhos e recursos mudam de vez em quando. Confirme na página oficial antes de assinar.</p>
+</section>
+
+<!-- ============ GUIA ============ -->
+<section class="guia" id="guia">
+  <div class="secao-cabeca">
+    <p class="sobretitulo">Nº 05 &mdash; Guia rápido</p>
+    <h2>O que ninguém te explica<br><em>antes de vender.</em></h2>
+  </div>
+  <div class="guia-colunas">
+    <article>
+      <h3>VPN não é antivírus</h3>
+      <p>A VPN esconde seu IP e embaralha o que sai do seu aparelho, principalmente em Wi-Fi público. Ela <b>não</b> remove vírus e <b>não</b> te impede de clicar em link de golpe. São coisas diferentes, e muita gente compra uma achando que é a outra.</p>
+    </article>
+    <article>
+      <h3>Celular precisa de antivírus?</h3>
+      <p>iPhone, quase nunca. Android, depende: se você só instala app da Play Store, a proteção do próprio Google segura bastante coisa. Se baixa APK de fora, aí vale ter. O que protege mais no celular é <b>senha diferente em cada conta</b> e <b>verificação em duas etapas</b>.</p>
+    </article>
+    <article>
+      <h3>O golpe mais comum não é hacker</h3>
+      <p>É você digitando a senha numa página falsa. Gerenciador de senhas ajuda porque ele não preenche login em site falso. A chave de segurança física resolve de vez: sem ela encostada, não entra.</p>
+    </article>
+    <article>
+      <h3>Backup: a regra 3-2-1</h3>
+      <p>Três cópias dos arquivos importantes, em dois lugares diferentes, sendo uma fora de casa. Na prática: o computador, um HD externo e uma nuvem. Parece exagero até o dia que o notebook é roubado.</p>
+    </article>
+    <article>
+      <h3>Plano anual compensa?</h3>
+      <p>Quase sempre sim, e por muito. Só preste atenção na <b>renovação</b>: várias marcas dão desconto grande no primeiro ano e renovam pelo preço cheio. Anote a data na agenda.</p>
+    </article>
+    <article>
+      <h3>Comece pelo grátis</h3>
+      <p>Bitwarden (senhas), Proton VPN e Malwarebytes têm versões gratuitas de verdade. Use um mês. Se sentir falta de algo, aí você paga sabendo o porquê.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ DÚVIDAS ============ -->
+<section class="duvidas" id="duvidas">
+  <div class="secao-cabeca">
+    <p class="sobretitulo">Nº 06 &mdash; Dúvidas</p>
+    <h2>Perguntas que chegam<br><em>toda semana.</em></h2>
+  </div>
+  <div class="lista-duvidas">
+    <details><summary>Vocês vendem os produtos?</summary><p>Não. A compra é feita na loja oficial de cada marca (ou na Amazon), com a garantia e o suporte deles. Quando você compra pelos nossos links, a loja pode nos pagar uma comissão, sem custar nada a mais para você. É assim que o site se mantém.</p></details>
+    <details><summary>Usar VPN é legal no Brasil?</summary><p>Sim. VPN é uma ferramenta comum, usada por empresas e pessoas. O que é ilegal continua ilegal com ou sem VPN.</p></details>
+    <details><summary>A VPN deixa a internet lenta?</summary><p>Um pouco, porque o caminho fica maior. Escolhendo um servidor no Brasil, a diferença costuma ser pequena no dia a dia. Para jogar online, desligue.</p></details>
+    <details><summary>Posso usar a mesma assinatura no celular e no PC?</summary><p>Na maioria, sim. Cada marca tem um limite de aparelhos; a tabela de comparação mostra os das VPNs.</p></details>
+    <details><summary>E se eu me arrepender?</summary><p>VPNs e antivírus grandes costumam ter garantia de reembolso de 30 dias ou mais. Na Amazon vale a política de devolução da própria Amazon. Confirme as regras na página de compra.</p></details>
+    <details><summary>Antivírus grátis serve?</summary><p>Para muita gente, serve. O Windows já vem com o Microsoft Defender, que é razoável. Os pagos acrescentam proteção de navegação, banco, webcam e suporte. Se o seu PC tem dados de trabalho, vale pagar.</p></details>
+  </div>
+</section>
+
+<section class="contato">
+  <div>
+    <h2>Ficou em dúvida entre dois?</h2>
+    <p>Manda mensagem dizendo o que você usa (celular, PC, quantas pessoas em casa). A gente responde com uma indicação só, sem empurrar o mais caro.</p>
+  </div>
+  <a class="btn btn-claro" id="btn-zap" href="#" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+</section>
+
+</main>
+
+<footer class="rodape">
+  <div class="rodape-col">
+    <a href="#" class="marca"><span>Trinco</span></a>
+    <p>Segurança digital explicada por gente, pra gente.</p>
+  </div>
+  <div class="rodape-col">
+    <h4>Categorias</h4>
+    <ul id="rodape-cats"></ul>
+  </div>
+  <div class="rodape-col">
+    <h4>Transparência</h4>
+    <p class="pequeno">Alguns links desta página são de afiliado: se você comprar por eles, podemos receber uma comissão da loja. Isso não muda o preço para você e não muda o que a gente recomenda. Como Associado Amazon, recebemos por compras qualificadas. Marcas citadas pertencem aos seus donos; não temos ligação oficial com elas.</p>
+  </div>
+  <p class="rodape-fim">&copy; <span id="ano"></span> Trinco &middot; <a id="email-rodape" href="#"></a></p>
+</footer>
+
+<!-- ============ DETALHE ============ -->
+<div class="painel" id="painel" hidden>
+  <div class="painel-fundo" data-fechar></div>
+  <article class="painel-caixa" role="dialog" aria-modal="true" aria-labelledby="painel-titulo">
+    <button class="painel-x" data-fechar aria-label="Fechar">&times;</button>
+    <div id="painel-conteudo"></div>
+  </article>
+</div>
+
+<script src="produtos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
