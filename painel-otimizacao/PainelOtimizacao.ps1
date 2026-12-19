@@ -331,6 +331,7 @@ function Acao-RestaurarPadroes {
     Definir-Reg "HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR" "AppCaptureEnabled" 1
     Definir-Reg "HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" "SubscribedContent-338389Enabled" 1
     Definir-Reg "HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" "SystemPaneSuggestionsEnabled" 1
+    powercfg -h on 2>$null
     Acao-Equilibrado
     Log "Padrões do Windows restaurados. Reinicie para aplicar tudo."
 }
@@ -338,7 +339,7 @@ function Acao-RestaurarPadroes {
 function Acao-Tudo {
     $msg = "OTIMIZAR TUDO vai, em sequência:`n`n" +
            "1. Criar um ponto de restauração (segurança)`n" +
-           "2. Limpar temporários, Lixeira, DNS e cache do Windows Update`n" +
+           "2. Limpar temporários, Lixeira, DNS, cache do Windows Update e relatórios de erro`n" +
            "3. Ativar o plano de energia Alto desempenho`n" +
            "4. Ajustar efeitos visuais, apps em segundo plano e Modo de Jogo`n" +
            "5. Otimizar a unidade C: (TRIM/desfragmentação)`n`n" +
@@ -350,6 +351,7 @@ function Acao-Tudo {
     try { Clear-RecycleBin -Force -ErrorAction Stop; Log "Lixeira esvaziada." } catch { Log "Lixeira já estava vazia." }
     Acao-DNS
     Acao-WindowsUpdate -Silencioso
+    Acao-RelatoriosErro
     Acao-AltoDesempenho
     Acao-AjustesDesempenho
     Acao-OtimizarDisco
@@ -361,56 +363,313 @@ function Acao-Tudo {
     }
 }
 
-# --- Grade de botões ---
-$botoes = @(
-    @("⚡ OTIMIZAR TUDO",                { Acao-Tudo },              $true),
-    @("🎛 Ajustes de desempenho",        { Acao-AjustesDesempenho }, $false),
-    @("🧹 Limpar arquivos temporários",  { Acao-Temporarios },       $false),
-    @("🗑 Esvaziar Lixeira",             { Acao-Lixeira },           $false),
-    @("🌐 Limpar cache de DNS",          { Acao-DNS },               $false),
-    @("🚀 Energia: Alto desempenho",     { Acao-AltoDesempenho },    $false),
-    @("🔋 Energia: Equilibrado",         { Acao-Equilibrado },       $false),
-    @("📋 Programas na inicialização",   { Acao-Inicializacao },     $false),
-    @("📊 Programas pesando na memória", { Acao-Processos },         $false),
-    @("💽 Otimizar unidade C:",          { Acao-OtimizarDisco },     $false),
-    @("🧽 Limpeza de Disco do Windows",  { Acao-LimpezaDisco },      $false),
-    @("🔄 Limpar cache Windows Update",  { Acao-WindowsUpdate },     $false),
-    @("🛠 Reparar arquivos do sistema",  { Acao-SFC },               $false),
-    @("🛡 Criar ponto de restauração",   { Acao-PontoRestauracao },  $false),
-    @("↩ Restaurar padrões",            { Acao-RestaurarPadroes },  $false)
-)
+# --- Novas ações: Limpeza ---
+function Acao-Navegadores {
+    $abertos = Get-Process chrome, msedge, firefox, brave, opera -ErrorAction SilentlyContinue
+    if ($abertos) {
+        if (-not (Confirmar "Há navegadores abertos. Feche-os para limpar tudo. Fechar os navegadores agora? (Abas abertas podem ser perdidas)")) { return }
+        $abertos | Stop-Process -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Seconds 2
+    }
+    Log "Limpando cache dos navegadores (senhas, histórico e logins são mantidos)..."
+    $total = 0
+    $bases = @(
+        @{ Nome = "Chrome"; Raiz = "$env:LOCALAPPDATA\Google\Chrome\User Data" },
+        @{ Nome = "Edge";   Raiz = "$env:LOCALAPPDATA\Microsoft\Edge\User Data" },
+        @{ Nome = "Brave";  Raiz = "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data" }
+    )
+    foreach ($nav in $bases) {
+        if (-not (Test-Path $nav.Raiz)) { continue }
+        $l = 0
+        Get-ChildItem $nav.Raiz -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+            foreach ($sub in @("Cache", "Code Cache", "GPUCache", "Service Worker\CacheStorage")) {
+                $l += Limpar-Pasta (Join-Path $_.FullName $sub)
+            }
+        }
+        Log ("  {0}: {1}" -f $nav.Nome, (Formatar-Tamanho $l)); $total += $l
+    }
+    $ff = "$env:LOCALAPPDATA\Mozilla\Firefox\Profiles"
+    if (Test-Path $ff) {
+        $l = 0
+        Get-ChildItem $ff -Directory -ErrorAction SilentlyContinue | ForEach-Object { $l += Limpar-Pasta (Join-Path $_.FullName "cache2") }
+        Log ("  Firefox: " + (Formatar-Tamanho $l)); $total += $l
+    }
+    Log ("Cache dos navegadores limpo: " + (Formatar-Tamanho $total))
+}
 
-$secao = New-Object System.Windows.Forms.Label
-$secao.Text = "Ferramentas"
-$secao.Font = $fonteNegr
-$secao.AutoSize = $true
-$secao.Location = New-Object System.Drawing.Point(20, 190)
-$form.Controls.Add($secao)
+function Acao-Miniaturas {
+    Log "Limpando cache de miniaturas (a área de trabalho pisca por um instante)..."
+    Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 1
+    $total = 0
+    Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Windows\Explorer" -Filter "thumbcache_*.db" -Force -ErrorAction SilentlyContinue | ForEach-Object {
+        $t = $_.Length
+        try { Remove-Item $_.FullName -Force -ErrorAction Stop; $total += $t } catch { }
+    }
+    Start-Sleep -Seconds 1
+    if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
+    Log ("Cache de miniaturas limpo: " + (Formatar-Tamanho $total))
+}
 
-$colunas = 3; $larg = 275; $alt = 48; $gap = 10; $x0 = 20; $y0 = 218
-for ($i = 0; $i -lt $botoes.Count; $i++) {
-    $def = $botoes[$i]
+function Acao-RelatoriosErro {
+    Log "Limpando relatórios de erro e despejos de memória antigos..."
+    $total = 0
+    foreach ($p in @("$env:ProgramData\Microsoft\Windows\WER\ReportArchive", "$env:ProgramData\Microsoft\Windows\WER\ReportQueue",
+                     "$env:LOCALAPPDATA\Microsoft\Windows\WER", "$env:windir\Minidump", "$env:windir\LiveKernelReports")) {
+        $total += Limpar-Pasta $p
+    }
+    $dmp = "$env:windir\MEMORY.DMP"
+    if (Test-Path $dmp) { $t = (Get-Item $dmp).Length; try { Remove-Item $dmp -Force -ErrorAction Stop; $total += $t } catch { } }
+    Log ("Relatórios de erro limpos: " + (Formatar-Tamanho $total))
+}
+
+function Acao-Componentes {
+    if (-not (Confirmar "Remover versões antigas de componentes do Windows (sobras de atualizações)? Pode levar alguns minutos (abre em outra janela).")) { return }
+    Start-Process cmd.exe -ArgumentList "/k DISM /Online /Cleanup-Image /StartComponentCleanup"
+    Log "Limpeza de componentes do Windows iniciada em outra janela."
+}
+
+function Acao-AreaTransferencia {
+    [System.Windows.Forms.Clipboard]::Clear()
+    Log "Área de transferência limpa."
+}
+
+function Acao-AgendarLimpeza {
+    $cmd = 'Get-ChildItem $env:TEMP, $env:windir\Temp -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue; Clear-RecycleBin -Force -ErrorAction SilentlyContinue'
+    try {
+        $acao = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -Command `"$cmd`""
+        $gatilho = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 12:00
+        $config = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries
+        Register-ScheduledTask -TaskName "PainelOtimizacao-LimpezaSemanal" -Action $acao -Trigger $gatilho -Settings $config -RunLevel Highest -Force -ErrorAction Stop | Out-Null
+        Log "Limpeza automática agendada: todo domingo ao meio-dia (ou ao ligar o PC, se estava desligado)."
+    } catch { Log ("Não foi possível agendar: " + $_.Exception.Message) }
+}
+
+function Acao-RemoverAgendamento {
+    Unregister-ScheduledTask -TaskName "PainelOtimizacao-LimpezaSemanal" -Confirm:$false -ErrorAction SilentlyContinue
+    Log "Limpeza automática semanal removida."
+}
+
+# --- Novas ações: Desempenho ---
+function Acao-DesempenhoMaximo {
+    $saida = powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 2>$null
+    $m = [regex]::Match(($saida -join " "), "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+    if ($m.Success) {
+        powercfg -setactive $m.Value
+        Log "Plano 'Desempenho máximo' ativado (ideal para PC de mesa; gasta mais energia)."
+    } else {
+        Log "Este Windows não oferece o plano Desempenho máximo. Ativando Alto desempenho."
+        Acao-AltoDesempenho
+    }
+}
+
+function Acao-Hibernacao {
+    if (-not (Confirmar "Desativar a hibernação? Libera vários GB no disco C:, mas desliga a 'Inicialização rápida' e a opção Hibernar. (Volta com 'Restaurar padrões')")) { return }
+    powercfg -h off
+    Log "Hibernação desativada; o arquivo hiberfil.sys foi removido."
+}
+
+function Acao-ReiniciarExplorer {
+    Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 2
+    if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
+    Log "Explorador do Windows reiniciado (resolve barra de tarefas travada ou lenta)."
+}
+
+# --- Novas ações: Reparo e segurança ---
+function Acao-VerificarDisco {
+    Start-Process cmd.exe -ArgumentList "/k chkdsk C: /scan"
+    Log "Verificação de erros do disco C: iniciada em outra janela (o PC continua utilizável)."
+}
+
+function Acao-Antivirus {
+    Start-Process powershell.exe -ArgumentList "-NoProfile -Command `"Write-Host 'Verificação rápida do Windows Defender...'; Update-MpSignature -ErrorAction SilentlyContinue; Start-MpScan -ScanType QuickScan; Write-Host 'Concluído.'; Read-Host 'Pressione Enter para fechar'`""
+    Log "Verificação rápida de vírus iniciada em outra janela (Windows Defender)."
+}
+
+function Acao-RedefinirRede {
+    if (-not (Confirmar "Redefinir as configurações de internet? Use quando a internet estiver lenta ou caindo. Será preciso reiniciar o PC e, no Wi-Fi, digitar a senha de novo.")) { return }
+    netsh winsock reset | Out-Null
+    netsh int ip reset | Out-Null
+    ipconfig /flushdns | Out-Null
+    Log "Rede redefinida. Reinicie o PC para concluir."
+}
+
+function Acao-AbrirRestauracao {
+    Start-Process rstrui.exe
+    Log "Restauração do Sistema aberta (volta o PC a um ponto anterior)."
+}
+
+function Acao-TesteMemoria {
+    Start-Process mdsched.exe
+    Log "Diagnóstico de Memória do Windows aberto (o teste roda ao reiniciar)."
+}
+
+# --- Novas ações: Ferramentas ---
+function Acao-AtualizarProgramas {
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+        Log "O winget não está instalado. Instale o 'Instalador de Aplicativo' pela Microsoft Store."
+        return
+    }
+    Start-Process powershell.exe -ArgumentList "-NoProfile -Command `"winget upgrade --all --accept-source-agreements --accept-package-agreements; Read-Host 'Pronto. Pressione Enter para fechar'`""
+    Log "Atualização de todos os programas iniciada em outra janela (winget)."
+}
+
+function Acao-Desinstalar {
+    Start-Process appwiz.cpl
+    Log "Lista de programas instalados aberta. Desinstale o que não usa para liberar espaço e memória."
+}
+
+function Acao-ArquivosGrandes {
+    Log "Procurando arquivos acima de 500 MB na sua pasta de usuário (pode demorar)..."
+    $form.Cursor = "WaitCursor"
+    $grandes = Get-ChildItem $env:USERPROFILE -Recurse -File -Force -ErrorAction SilentlyContinue |
+        Where-Object { $_.Length -gt 500MB } | Sort-Object Length -Descending | Select-Object -First 30 |
+        Select-Object @{n="Tamanho";e={Formatar-Tamanho $_.Length}}, Name, @{n="Pasta";e={$_.DirectoryName}}, FullName
+    $form.Cursor = "Default"
+    if (-not $grandes) { Log "Nenhum arquivo acima de 500 MB encontrado."; return }
+    Log ("Encontrados {0} arquivos grandes. Selecione um e clique OK para abrir a pasta." -f @($grandes).Count)
+    $sel = $grandes | Out-GridView -Title "Arquivos grandes — selecione e clique OK para abrir a pasta" -OutputMode Single
+    if ($sel) { Start-Process explorer.exe -ArgumentList "/select,`"$($sel.FullName)`"" }
+}
+
+function Acao-Bateria {
+    $arq = "$env:USERPROFILE\Desktop\relatorio-bateria.html"
+    powercfg /batteryreport /output "$arq" | Out-Null
+    if (Test-Path $arq) { Start-Process $arq; Log "Relatório de bateria salvo na Área de Trabalho e aberto." }
+    else { Log "Este PC não tem bateria (ou o relatório não pôde ser gerado)." }
+}
+
+function Acao-InfoSistema {
+    $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+    $os = Get-CimInstance Win32_OperatingSystem
+    $ramGB = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)
+    Log "----- Informações do PC -----"
+    Log ("Windows: {0} ({1})" -f $os.Caption, $os.Version)
+    Log ("Processador: {0} — {1} núcleos / {2} threads" -f $cpu.Name.Trim(), $cpu.NumberOfCores, $cpu.NumberOfLogicalProcessors)
+    Log ("Memória RAM: {0} GB" -f $ramGB)
+    Get-CimInstance Win32_VideoController | ForEach-Object { Log ("Placa de vídeo: " + $_.Name) }
+    $temHD = $false
+    Get-PhysicalDisk -ErrorAction SilentlyContinue | ForEach-Object {
+        if ($_.MediaType -eq "HDD") { $temHD = $true }
+        Log ("Disco: {0} — {1}, {2}, saúde: {3}" -f $_.FriendlyName, $_.MediaType, (Formatar-Tamanho $_.Size), $_.HealthStatus)
+    }
+    Log "----- Sugestões -----"
+    if ($ramGB -lt 8) { Log "• Pouca memória RAM ($ramGB GB). Ir para 8 GB ou mais é o upgrade que mais acelera." }
+    if ($temHD) { Log "• Há um HD (disco mecânico). Trocar por SSD deixa o Windows até 5x mais rápido." }
+    if ($ramGB -ge 8 -and -not $temHD) { Log "• O hardware está bom. Mantenha o Windows e os drivers atualizados." }
+}
+
+function Acao-SaudeDisco {
+    $ok = $true
+    Get-PhysicalDisk -ErrorAction SilentlyContinue | ForEach-Object {
+        Log ("{0}: saúde {1}, estado {2}" -f $_.FriendlyName, $_.HealthStatus, $_.OperationalStatus)
+        if ($_.HealthStatus -ne "Healthy") { $ok = $false }
+    }
+    if ($ok) { Log "Discos saudáveis." } else { Log "ATENÇÃO: um disco apresenta problema. Faça backup dos seus arquivos o quanto antes!" }
+}
+
+function Acao-GerenciadorTarefas { Start-Process taskmgr.exe; Log "Gerenciador de Tarefas aberto." }
+
+# --- Botão principal e abas de ferramentas ---
+$abas = [ordered]@{
+    "🧹 Limpeza" = @(
+        @("Limpar arquivos temporários",   { Acao-Temporarios }),
+        @("Esvaziar Lixeira",              { Acao-Lixeira }),
+        @("Limpar cache dos navegadores",  { Acao-Navegadores }),
+        @("Limpar cache de DNS",           { Acao-DNS }),
+        @("Limpar cache Windows Update",   { Acao-WindowsUpdate }),
+        @("Limpar cache de miniaturas",    { Acao-Miniaturas }),
+        @("Limpar relatórios de erro",     { Acao-RelatoriosErro }),
+        @("Limpar componentes antigos",    { Acao-Componentes }),
+        @("Limpeza de Disco do Windows",   { Acao-LimpezaDisco }),
+        @("Limpar área de transferência",  { Acao-AreaTransferencia }),
+        @("Agendar limpeza semanal",       { Acao-AgendarLimpeza }),
+        @("Remover limpeza agendada",      { Acao-RemoverAgendamento })
+    )
+    "🚀 Desempenho" = @(
+        @("Ajustes de desempenho",         { Acao-AjustesDesempenho }),
+        @("Energia: Alto desempenho",      { Acao-AltoDesempenho }),
+        @("Energia: Desempenho máximo",    { Acao-DesempenhoMaximo }),
+        @("Energia: Equilibrado",          { Acao-Equilibrado }),
+        @("Programas na inicialização",    { Acao-Inicializacao }),
+        @("Programas pesando na memória",  { Acao-Processos }),
+        @("Otimizar unidade C:",           { Acao-OtimizarDisco }),
+        @("Desativar hibernação",          { Acao-Hibernacao }),
+        @("Reiniciar Explorador",          { Acao-ReiniciarExplorer }),
+        @("↩ Restaurar padrões",           { Acao-RestaurarPadroes })
+    )
+    "🛠 Reparo e segurança" = @(
+        @("Reparar arquivos do sistema",   { Acao-SFC }),
+        @("Verificar erros do disco",      { Acao-VerificarDisco }),
+        @("Saúde dos discos",              { Acao-SaudeDisco }),
+        @("Verificar vírus (rápido)",      { Acao-Antivirus }),
+        @("Redefinir rede/internet",       { Acao-RedefinirRede }),
+        @("Teste de memória RAM",          { Acao-TesteMemoria }),
+        @("Criar ponto de restauração",    { Acao-PontoRestauracao }),
+        @("Abrir Restauração do Sistema",  { Acao-AbrirRestauracao })
+    )
+    "🧰 Ferramentas" = @(
+        @("Informações e sugestões do PC", { Acao-InfoSistema }),
+        @("Atualizar todos os programas",  { Acao-AtualizarProgramas }),
+        @("Desinstalar programas",         { Acao-Desinstalar }),
+        @("Encontrar arquivos grandes",    { Acao-ArquivosGrandes }),
+        @("Relatório de bateria",          { Acao-Bateria }),
+        @("Gerenciador de Tarefas",        { Acao-GerenciadorTarefas })
+    )
+}
+
+$cliqueBotao = {
+    $botao = $this
+    $botao.Enabled = $false
+    $form.Cursor = "WaitCursor"
+    try { & $botao.Tag } catch { Log ("Erro: " + $_.Exception.Message) }
+    $form.Cursor = "Default"
+    $botao.Enabled = $true
+}
+
+function Novo-Botao($texto, $acao, $x, $y, $larg, $alt, $cor) {
     $b = New-Object System.Windows.Forms.Button
-    $b.Text = $def[0]
+    $b.Text = $texto
     $b.TextAlign = "MiddleLeft"
     $b.Padding = New-Object System.Windows.Forms.Padding(10, 0, 0, 0)
     $b.Size = New-Object System.Drawing.Size($larg, $alt)
-    $b.Location = New-Object System.Drawing.Point(($x0 + ($i % $colunas) * ($larg + $gap)), ($y0 + [math]::Floor($i / $colunas) * ($alt + $gap)))
+    $b.Location = New-Object System.Drawing.Point($x, $y)
     $b.FlatStyle = "Flat"
     $b.FlatAppearance.BorderSize = 0
-    $b.BackColor = if ($def[2]) { $corDestaque } else { $corBotao }
+    $b.BackColor = $cor
     $b.ForeColor = $corTexto
     $b.Cursor = "Hand"
-    $b.Tag = $def[1]
-    $b.Add_Click({
-        $botao = $this
-        $botao.Enabled = $false
-        $form.Cursor = "WaitCursor"
-        try { & $botao.Tag } catch { Log ("Erro: " + $_.Exception.Message) }
-        $form.Cursor = "Default"
-        $botao.Enabled = $true
-    })
-    $form.Controls.Add($b)
+    $b.Tag = $acao
+    $b.Add_Click($cliqueBotao)
+    return $b
+}
+
+$bTudo = Novo-Botao "⚡  OTIMIZAR TUDO  —  limpa, acelera e otimiza o PC com um clique" { Acao-Tudo } 20 188 845 46 $corDestaque
+$bTudo.Font = $fonteNegr
+$bTudo.TextAlign = "MiddleCenter"
+$form.Controls.Add($bTudo)
+
+$tabs = New-Object System.Windows.Forms.TabControl
+$tabs.Location = New-Object System.Drawing.Point(20, 244)
+$tabs.Size = New-Object System.Drawing.Size(845, 272)
+$tabs.Font = $fonteNegr
+$form.Controls.Add($tabs)
+
+$colunas = 3; $larg = 268; $alt = 48; $gap = 8
+foreach ($nomeAba in $abas.Keys) {
+    $pg = New-Object System.Windows.Forms.TabPage
+    $pg.Text = $nomeAba
+    $pg.BackColor = $corFundo
+    $lista = $abas[$nomeAba]
+    for ($i = 0; $i -lt $lista.Count; $i++) {
+        $x = 8 + ($i % $colunas) * ($larg + $gap)
+        $y = 10 + [math]::Floor($i / $colunas) * ($alt + $gap)
+        $b = Novo-Botao $lista[$i][0] $lista[$i][1] $x $y $larg $alt $corBotao
+        $b.Font = $fonte
+        $pg.Controls.Add($b)
+    }
+    $tabs.TabPages.Add($pg)
 }
 
 # --- Atualização dos cartões a cada 2 segundos ---
